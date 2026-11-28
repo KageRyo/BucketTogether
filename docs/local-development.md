@@ -23,7 +23,7 @@ docker run --detach --name bucket-together-test-db \
 TEST_DATABASE_URL=postgres://postgres:bucket_test@127.0.0.1:55439/bucket_test npm test
 ```
 
-測試只接受名稱以 `_test` 結尾的資料庫，且會清空該測試資料庫的應用資料。沒有 `TEST_DATABASE_URL` 時 PostgreSQL tests 顯示 skipped，不代表整合驗證通過。CI 自動建立獨立 PostgreSQL service 並執行完整 suite。
+測試只接受名稱以 `_test` 結尾的資料庫，且會清空該測試資料庫的應用資料。沒有設定 `TEST_DATABASE_URL` 時，PostgreSQL 整合測試會跳過（顯示 skipped）；CI 會自動建立獨立 PostgreSQL service 並執行完整 suite。
 
 要在本地以 PostgreSQL 啟動網站，另建空白的 `bucket_dev` 資料庫，在 `.env.local` 設定 `DATA_BACKEND=supabase`、`DATABASE_URL`、`DATABASE_SSL=disable` 後執行 `npm run db:migrate`。本地資料庫不會自動建立測試帳號，可透過設定好的 OAuth 登入建立使用者。
 
