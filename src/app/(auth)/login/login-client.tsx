@@ -106,7 +106,7 @@ export function LoginClient({
                   required
                 />
               </label>
-              <button className="ts-button is-primary" disabled={busy}>
+              <button type="submit" className="ts-button is-primary" disabled={busy}>
                 使用帳號密碼登入
               </button>
               <details>

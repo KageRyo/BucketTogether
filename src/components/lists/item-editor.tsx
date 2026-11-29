@@ -122,7 +122,7 @@ export function ItemEditor({
         </label>
       </div>
       <div className="app-actions">
-        <button className="ts-button is-primary" disabled={busy || stale}>
+        <button type="submit" className="ts-button is-primary" disabled={busy || stale}>
           儲存目標
         </button>
         <button type="button" className="ts-button is-outlined" disabled={busy} onClick={onCancel}>
