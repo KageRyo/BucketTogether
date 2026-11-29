@@ -12,11 +12,20 @@ export function Card({ children, className = '', onClick, isLink = false }: Card
     className,
   ].filter(Boolean).join(' ')
 
-  return (
-    <div className={classes} onClick={onClick} style={onClick ? { cursor: 'pointer' } : undefined}>
-      {children}
-    </div>
-  )
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        className={classes}
+        onClick={onClick}
+        style={{ width: '100%', textAlign: 'inherit' }}
+      >
+        {children}
+      </button>
+    )
+  }
+
+  return <div className={classes}>{children}</div>
 }
 
 interface CardContentProps {

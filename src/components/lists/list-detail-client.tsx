@@ -372,7 +372,12 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
                 onChange={(e) => setItemDescription(e.target.value)}
               />
             </label>
-            <button className="ts-button is-primary" disabled={busy} style={{ marginTop: '1rem' }}>
+            <button
+              type="submit"
+              className="ts-button is-primary"
+              disabled={busy}
+              style={{ marginTop: '1rem' }}
+            >
               <span className="ts-icon is-plus-icon"></span>新增項目
             </button>
           </div>
@@ -498,7 +503,7 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
                       required
                     />
                   </div>
-                  <button className="ts-button is-outlined" disabled={busy}>
+                  <button type="submit" className="ts-button is-outlined" disabled={busy}>
                     新增
                   </button>
                 </form>
@@ -637,6 +642,7 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
                   style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1rem' }}
                 >
                   <button
+                    type="submit"
                     className="ts-button is-primary"
                     disabled={busy || settingsVersion !== list.version}
                   >
