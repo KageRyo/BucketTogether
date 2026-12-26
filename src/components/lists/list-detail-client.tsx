@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { ItemPriority, ListDetails, ListItem, UpdateItemInput, MemberRole } from '@/lib/data'
@@ -620,7 +621,8 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
                     />
                   </div>
                   <p className="ts-text is-secondary is-small">
-                    僅擁有者與已接受邀請的成員可查看。
+                    僅擁有者與已接受邀請的成員可查看，平台管理員也看不到。內容存放在資料庫，詳見{' '}
+                    <Link href="/privacy">隱私權政策</Link>。
                   </p>
                   {settingsVersion !== list.version && (
                     <div role="status">

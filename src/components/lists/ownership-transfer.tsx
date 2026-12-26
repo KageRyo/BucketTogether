@@ -31,9 +31,7 @@ export function OwnershipTransfer({
         <h3 className="ts-header">轉移擁有權</h3>
         <p>
           將「{list.title}」交給已加入的成員。轉移後你會成為清單編輯者。
-          {list.currentUserRole === 'admin'
-            ? '平台管理員權限仍會保留。'
-            : '你將無法再管理成員、修改清單設定或刪除清單。'}
+          你將無法再管理成員、修改清單設定或刪除清單。
         </p>
         {!confirmation ? (
           <>

@@ -35,6 +35,15 @@ export default function PrivacyPage() {
             </p>
           </section>
           <section>
+            <h2>誰看得到你的清單</h2>
+            <p>
+              在網站裡，只有清單擁有者和已接受邀請的成員看得到清單內容。平台管理員如果沒有加入清單，同樣看不到，也不能修改或刪除。
+            </p>
+            <p>
+              清單內容存放在我們的資料庫，沒有端對端加密，所以負責維運的人技術上能接觸到這些資料。我們平常不會查看你的清單；只有在必要時才會，例如你請我們協助、需要排除故障或處理資安事件，或法律要求提供資料，而且只看處理該事項所需的部分。
+            </p>
+          </section>
+          <section>
             <h2>儲存、紀錄與保留</h2>
             <p>
               資料庫地區：{region}
@@ -68,7 +77,7 @@ export default function PrivacyPage() {
               token 會暫存在目前分頁的 sessionStorage，讓登入後能接續接受邀請，接受或刪帳後移除。
             </p>
           </section>
-          <p className="ts-text is-secondary is-small">最後更新：2026 年 10 月 18 日</p>
+          <p className="ts-text is-secondary is-small">最後更新：2026 年 12 月 26 日</p>
         </div>
       </div>
     </main>

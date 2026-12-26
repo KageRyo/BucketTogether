@@ -17,7 +17,7 @@ BucketTogether 是給情侶、朋友與小團體一起規劃、分類並完成�
 - 完整項目編輯、每 15 秒更新及版本衝突提示，保留尚未儲存的草稿。
 - 刪除帳號、刪除擁有的清單、匿名化其他清單的貢獻，並使舊 session 失效。
 - PostgreSQL 交易、跨實例速率限制、版本化 migrations 與健康檢查。
-- `admin` / `owner` / `editor` / `viewer` 權限檢查，API 不依賴前端隱藏按鈕來限制操作。
+- `owner` / `editor` / `viewer` 權限檢查，API 不依賴前端隱藏按鈕來限制操作。平台管理員沒加入清單就看不到內容。
 - 本地 JSON 原子寫入、兩種 repository 共用的行為測試，以及 GitHub Actions 驗證。
 
 ## 快速開始

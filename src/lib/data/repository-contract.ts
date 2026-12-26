@@ -7,15 +7,17 @@ export function repositoryContract(
   setup: () => Promise<{
     repository: DataRepository
     cleanup: () => Promise<void>
+    grantAdmin: (userId: string) => Promise<void>
   }>,
 ) {
   describe(name, () => {
     let repository: DataRepository
     let cleanup: () => Promise<void>
+    let grantAdmin: (userId: string) => Promise<void>
     let owner: string
     let friend: string
     beforeEach(async () => {
-      ;({ repository, cleanup } = await setup())
+      ;({ repository, cleanup, grantAdmin } = await setup())
       owner = (
         await repository.resolveOAuthUser({
           provider: 'google',
@@ -71,6 +73,33 @@ export function repositoryContract(
         ),
       ).rejects.toMatchObject({ code: 'CONFLICT' })
       expect(await repository.listIdentities(owner)).toHaveLength(2)
+    })
+    it('gives a platform admin no access to lists they have not joined', async () => {
+      const list = await repository.createList(owner, { title: 'Private' })
+      const item = await repository.createItem(owner, list.id, { title: 'Secret goal' })
+      const invite = await repository.createInviteLink(owner, list.id, 'viewer')
+      await grantAdmin(friend)
+      expect((await repository.getUserById(friend))?.role).toBe('admin')
+
+      const forbidden = { code: 'FORBIDDEN' }
+      expect(await repository.listLists(friend)).toEqual([])
+      await expect(repository.getList(friend, list.id)).rejects.toMatchObject(forbidden)
+      await expect(repository.listItems(friend, list.id)).rejects.toMatchObject(forbidden)
+      await expect(repository.listMembers(friend, list.id)).rejects.toMatchObject(forbidden)
+      await expect(
+        repository.updateList(friend, list.id, { title: 'Changed', expectedVersion: 1 }),
+      ).rejects.toMatchObject(forbidden)
+      await expect(repository.deleteItem(friend, list.id, item.id)).rejects.toMatchObject(forbidden)
+      await expect(repository.deleteList(friend, list.id)).rejects.toMatchObject(forbidden)
+
+      // Joining gives an admin the invited role and nothing more.
+      await repository.acceptInviteLink(friend, invite.token)
+      expect(await repository.getList(friend, list.id)).toMatchObject({
+        currentUserRole: 'viewer',
+        canManage: false,
+        canEditItems: false,
+      })
+      await expect(repository.deleteList(friend, list.id)).rejects.toMatchObject(forbidden)
     })
     it('keeps lists private and enforces viewer and editor boundaries', async () => {
       const list = await repository.createList(owner, { title: 'Private' })

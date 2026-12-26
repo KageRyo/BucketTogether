@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { LocalFileRepository } from './local-file-repository'
@@ -8,9 +8,15 @@ import { repositoryContract } from './repository-contract'
 
 repositoryContract('local repository contract', async () => {
   const directory = await mkdtemp(path.join(tmpdir(), 'bucket-contract-'))
+  const file = path.join(directory, 'data.json')
   return {
-    repository: new LocalFileRepository(path.join(directory, 'data.json')),
+    repository: new LocalFileRepository(file),
     cleanup: () => rm(directory, { recursive: true, force: true }),
+    grantAdmin: async (userId) => {
+      const data = JSON.parse(await readFile(file, 'utf8'))
+      data.users.find((user: { id: string }) => user.id === userId).role = 'admin'
+      await writeFile(file, JSON.stringify(data))
+    },
   }
 })
 
@@ -31,7 +37,6 @@ describe('local persistence', () => {
       const invite = await repo.createInviteLink(owner, list.id, 'editor')
       expect(await readFile(file, 'utf8')).not.toContain(invite.token)
       expect(new Date(invite.expiresAt).getTime() - Date.now()).toBeGreaterThan(6 * 86400000)
-      const { writeFile } = await import('node:fs/promises')
       const data = JSON.parse(await readFile(file, 'utf8'))
       data.inviteLinks[0].expiresAt = '2000-01-01T00:00:00.000Z'
       await writeFile(file, JSON.stringify(data))
