@@ -2,6 +2,8 @@
 
 BucketTogether 是給情侶、朋友與小團體一起規劃、分類並完成共同目標的清單應用。
 
+![BucketTogether 的清單頁：右上角顯示完成 40%，下方是新增目標的表單、篩選選項，以及標有分類、優先級和期限的目標](docs/images/list-overview.png)
+
 目前程式提供本地開發模式及公開測試版所需的伺服器功能。預設資料寫入 `.data/bucket-together.json`；正式環境使用 Supabase PostgreSQL，支援 LINE、Discord、Google 登入。外部 OAuth 憑證、託管與實際上線驗收仍需依部署文件完成。
 
 ## 已完成功能
@@ -63,6 +65,9 @@ npm run check
 
 ## 文件
 
+- [產品方向與用詞](PRODUCT.md)
+- [設計系統](DESIGN.md)
+- [安全政策與漏洞回報](SECURITY.md)
 - [架構與權限](docs/architecture.md)
 - [本地開發](docs/local-development.md)
 - [正式部署與 LINE / Supabase 轉接](docs/deployment.md)
