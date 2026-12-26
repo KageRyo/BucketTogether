@@ -29,7 +29,13 @@ integration('Supabase PostgreSQL integration (disposable database only)', () => 
   })
   repositoryContract('PostgreSQL repository contract', async () => {
     await db`TRUNCATE users, rate_limits CASCADE`
-    return { repository: new SupabaseRepository(db), cleanup: async () => {} }
+    return {
+      repository: new SupabaseRepository(db),
+      cleanup: async () => {},
+      grantAdmin: async (userId) => {
+        await db`UPDATE users SET role = 'admin' WHERE id = ${userId}`
+      },
+    }
   })
   it('denies table reads to an unprivileged client even if SELECT is granted', async () => {
     const repository = new SupabaseRepository(db)

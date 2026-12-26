@@ -97,16 +97,6 @@ describe('LocalFileRepository', () => {
     ).rejects.toMatchObject({ code: 'FORBIDDEN' })
   })
 
-  it('管理員可管理不屬於自己的清單', async () => {
-    await expect(repository.getList(ADMIN_ID, SEEDED_LIST_ID)).resolves.toMatchObject({
-      currentUserRole: 'admin',
-      canManage: true,
-    })
-    await expect(
-      repository.updateList(ADMIN_ID, SEEDED_LIST_ID, { title: '管理員更新', expectedVersion: 1 }),
-    ).resolves.toMatchObject({ title: '管理員更新' })
-  })
-
   it('拒絕邀請後不會成為清單成員', async () => {
     await repository.respondToInvite(JAMIE_ID, SEEDED_INVITE_ID, 'reject')
     await expect(repository.listPendingInvites(JAMIE_ID)).resolves.toEqual([])

@@ -18,7 +18,6 @@ import type {
   CreateItemInput,
   CreateListInput,
   CreatedInviteLink,
-  EffectiveListRole,
   InviteLink,
   InvitePreview,
   ListCategory,
@@ -27,6 +26,7 @@ import type {
   ListMembership,
   ListMemberView,
   ListSummary,
+  MemberRole,
   OAuthIdentity,
   OAuthProfile,
   PendingInvite,
@@ -128,11 +128,11 @@ export class SupabaseRepository implements DataRepository {
         [listId, userId],
       )
     )[0]
-    const role: EffectiveListRole | null =
-      user.role === 'admin' ? 'admin' : list.ownerId === userId ? 'owner' : (member?.role ?? null)
+    // Platform admins get no list access from their account role; lists stay private to members.
+    const role: MemberRole | null = list.ownerId === userId ? 'owner' : (member?.role ?? null)
     if (
       !role ||
-      (level === 'manage' && role !== 'owner' && role !== 'admin') ||
+      (level === 'manage' && role !== 'owner') ||
       (level === 'edit' && role === 'viewer')
     )
       throw new DataError('FORBIDDEN', '您沒有執行此操作的權限')
@@ -147,7 +147,7 @@ export class SupabaseRepository implements DataRepository {
   }
   private async details(db: DB, userId: string, listId: string): Promise<ListDetails> {
     const { list, role } = await this.access(db, userId, listId)
-    const canManage = role === 'owner' || role === 'admin'
+    const canManage = role === 'owner'
     const items = await rows<ListItem>(
       db,
       'SELECT * FROM items WHERE list_id = $1 ORDER BY "order", id',
@@ -295,16 +295,16 @@ export class SupabaseRepository implements DataRepository {
     })
   }
   async listLists(userId: string): Promise<ListSummary[]> {
-    const user = await this.user(this.db, userId)
+    await this.user(this.db, userId)
     return rows(
       this.db,
       `SELECT l.*, (l.owner_id = $1) AS is_owner,
-      CASE WHEN $2 = 'admin' THEN 'admin' WHEN l.owner_id = $1 THEN 'owner' ELSE m.role END AS member_role,
+      CASE WHEN l.owner_id = $1 THEN 'owner' ELSE m.role END AS member_role,
       (SELECT count(*)::int FROM items i WHERE i.list_id = l.id) AS item_count,
       (SELECT count(*)::int FROM items i WHERE i.list_id = l.id AND i.is_completed) AS completed_count
       FROM lists l LEFT JOIN list_members m ON m.list_id = l.id AND m.user_id = $1 AND m.status = 'accepted'
-      WHERE $2 = 'admin' OR l.owner_id = $1 OR m.id IS NOT NULL ORDER BY l.updated_at DESC`,
-      [userId, user.role],
+      WHERE l.owner_id = $1 OR m.id IS NOT NULL ORDER BY l.updated_at DESC`,
+      [userId],
     )
   }
   async createList(userId: string, input: CreateListInput): Promise<ListDetails> {
@@ -623,7 +623,7 @@ export class SupabaseRepository implements DataRepository {
       )
       if (
         member.role === 'owner' ||
-        (member.userId !== userId && role !== 'admin' && role !== 'owner')
+        (member.userId !== userId && role !== 'owner')
       )
         throw new DataError('FORBIDDEN', '不能移除此成員')
       await rows(tx, 'DELETE FROM list_members WHERE id = $1', [member.id])

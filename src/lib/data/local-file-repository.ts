@@ -27,7 +27,6 @@ import type {
   BucketList,
   CreateItemInput,
   CreateListInput,
-  EffectiveListRole,
   ListDetails,
   ListCategory,
   ListItem,
@@ -279,11 +278,9 @@ export class LocalFileRepository implements DataRepository {
     return list
   }
 
-  private role(data: LocalData, userId: string, list: BucketList): EffectiveListRole | null {
-    const user = this.user(data, userId)
-    if (user.role === 'admin') {
-      return 'admin'
-    }
+  private role(data: LocalData, userId: string, list: BucketList): MemberRole | null {
+    // Platform admins get no list access from their account role; lists stay private to members.
+    this.user(data, userId)
     if (list.ownerId === userId) {
       return 'owner'
     }
@@ -298,7 +295,7 @@ export class LocalFileRepository implements DataRepository {
     )
   }
 
-  private requireView(data: LocalData, userId: string, list: BucketList): EffectiveListRole {
+  private requireView(data: LocalData, userId: string, list: BucketList): MemberRole {
     const role = this.role(data, userId, list)
     if (!role) {
       throw new DataError('FORBIDDEN', '您沒有權限查看此清單')
@@ -306,15 +303,15 @@ export class LocalFileRepository implements DataRepository {
     return role
   }
 
-  private requireManage(data: LocalData, userId: string, list: BucketList): EffectiveListRole {
+  private requireManage(data: LocalData, userId: string, list: BucketList): MemberRole {
     const role = this.requireView(data, userId, list)
-    if (role !== 'owner' && role !== 'admin') {
+    if (role !== 'owner') {
       throw new DataError('FORBIDDEN', '只有清單擁有者可以進行此操作')
     }
     return role
   }
 
-  private requireItemEdit(data: LocalData, userId: string, list: BucketList): EffectiveListRole {
+  private requireItemEdit(data: LocalData, userId: string, list: BucketList): MemberRole {
     const role = this.requireView(data, userId, list)
     if (role === 'viewer') {
       throw new DataError('FORBIDDEN', '您只有查看權限')
@@ -335,7 +332,7 @@ export class LocalFileRepository implements DataRepository {
       .filter((item) => item.listId === list.id)
       .sort((a, b) => a.order - b.order)
     const completedItems = items.filter((item) => item.isCompleted).length
-    const canManage = currentUserRole === 'owner' || currentUserRole === 'admin'
+    const canManage = currentUserRole === 'owner'
     const memberships = data.memberships.filter(
       (membership) =>
         membership.listId === list.id && (canManage || membership.status === 'accepted'),
@@ -930,7 +927,7 @@ export class LocalFileRepository implements DataRepository {
     return this.withData((data) => {
       const list = this.list(data, listId)
       const currentRole = this.requireView(data, userId, list)
-      const canManage = currentRole === 'owner' || currentRole === 'admin'
+      const canManage = currentRole === 'owner'
       return data.memberships
         .filter(
           (membership) =>

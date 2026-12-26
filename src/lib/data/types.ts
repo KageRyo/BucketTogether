@@ -81,11 +81,9 @@ export interface LocalData {
   items: ListItem[]
 }
 
-export type EffectiveListRole = 'admin' | MemberRole
-
 export interface ListSummary extends BucketList {
   isOwner: boolean
-  memberRole: EffectiveListRole
+  memberRole: MemberRole
   itemCount: number
   completedCount: number
 }
@@ -103,7 +101,7 @@ export interface ListDetails extends BucketList {
     completedItems: number
     progress: number
   }
-  currentUserRole: EffectiveListRole
+  currentUserRole: MemberRole
   canManage: boolean
   canTransferOwnership: boolean
   canEditItems: boolean

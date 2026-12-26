@@ -22,14 +22,16 @@ List mutations lock the list row before checking/editing related data. Creation 
 
 `version` on lists covers list settings; item changes update list `updated_at` without incrementing its settings version. Item versions cover item editing/completion and category removal. PATCH requires `expectedVersion`; stale writes return HTTP 409 without changes. The UI retains drafts and asks users to compare the current data before adopting the new baseline.
 
-Share tokens are random 256-bit values and only SHA-256 hashes are stored. Tokens arrive in URL fragments, then live only in tab sessionStorage during login. Invite previews disclose title/role/expiry to authenticated token holders. Acceptance is explicit, single-use and allowed for seven days. Existing accepted members retain their role. Owner/admin can revoke and list token-free invite metadata.
+Share tokens are random 256-bit values and only SHA-256 hashes are stored. Tokens arrive in URL fragments, then live only in tab sessionStorage during login. Invite previews disclose title/role/expiry to authenticated token holders. Acceptance is explicit, single-use and allowed for seven days. Existing accepted members retain their role. The owner can revoke and list token-free invite metadata.
 
 ## Roles and deletion
 
-- `admin`: platform-wide list management, provisioned manually by the operator.
+- `admin`: a platform account role, provisioned manually by the operator. It grants no access to any list. An admin who has not joined a list cannot find, open, edit or delete it, and an admin who joins one gets only the invited role.
 - `owner`: list settings, deletion, categories, members and invitations.
 - `editor`: list read and item changes.
 - `viewer`: list read only.
+
+List content is stored in PostgreSQL without end-to-end encryption, so an operator who holds database or backup credentials can technically read it. Operators do not look at list content in normal operation, only when a specific task requires it, and then only as much as that task needs. The privacy page tells users the same thing; keep both in step.
 
 All lists are private. Pending memberships confer no access. Legacy public flags are ignored/migrated to false. Member responses omit email and password/identity secrets. Account deletion cascades owned lists, memberships and identities, and nulls author/completer references on other lists.
 
@@ -41,4 +43,4 @@ Mutation routes require a valid session, matching canonical Origin and a bounded
 
 ## Ownership transfer
 
-Only the current owner can POST `/api/lists/:id/ownership` with `newOwnerId` and the current list `expectedVersion`. The recipient must be another accepted member of that list, including viewers. The previous owner becomes an editor. Ownership, both membership roles, the settings version and timestamp change in one transaction; competing list mutations serialize on the same list lock. Platform administration alone does not grant transfer authority. Deleting the former owner's account preserves transferred lists; lists still owned by that account retain the existing cascade-deletion behavior. The UI requires a recipient/consequence confirmation before submitting.
+Only the current owner can POST `/api/lists/:id/ownership` with `newOwnerId` and the current list `expectedVersion`. The recipient must be another accepted member of that list, including viewers. The previous owner becomes an editor. Ownership, both membership roles, the settings version and timestamp change in one transaction; competing list mutations serialize on the same list lock. Platform administration does not grant transfer authority. Deleting the former owner's account preserves transferred lists; lists still owned by that account retain the existing cascade-deletion behavior. The UI requires a recipient/consequence confirmation before submitting.
