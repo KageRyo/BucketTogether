@@ -3,6 +3,9 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { TemplatePicker } from '@/components/lists/template-picker'
+import type { ListDetails } from '@/lib/data'
+import { apiRequest } from '@/lib/http/client'
 
 interface CategoryInput {
   name: string
@@ -26,6 +29,7 @@ export default function NewListPage() {
   const [error, setError] = useState('')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
+  const [templateId, setTemplateId] = useState('')
   const [categories, setCategories] = useState<CategoryInput[]>([
     { name: '旅遊', color: '#3b82f6' },
     { name: '美食', color: '#ef4444' },
@@ -53,42 +57,29 @@ export default function NewListPage() {
     setError('')
 
     try {
-      // 呼叫 POST /api/lists 建立清單
-      const response = await fetch('/api/lists', {
+      // 範本只送 ID，內容由伺服器決定
+      const list = await apiRequest<ListDetails>('/api/lists', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title,
           description,
-          categories: categories.filter((c) => c.name.trim()),
+          ...(templateId
+            ? { templateId }
+            : { categories: categories.filter((c) => c.name.trim()) }),
         }),
       })
 
-      const result = await response.json()
-
-      if (!response.ok) {
-        throw new Error(result.error || '建立清單失敗')
-      }
-
-      // 成功後導向到新清單頁面
-      router.push(`/lists/${result.data.id}`)
+      // 換頁前按鈕保持停用，避免重複建立
+      router.push(`/lists/${list.id}`)
       router.refresh()
     } catch (err) {
       setError(err instanceof Error ? err.message : '建立清單失敗')
-    } finally {
       setIsLoading(false)
     }
   }
 
   return (
     <div className="ts-container is-narrow" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
-      {/* Error Message */}
-      {error && (
-        <div className="ts-notice is-negative" style={{ marginBottom: '1rem' }}>
-          <div className="content">{error}</div>
-        </div>
-      )}
-
       {/* Header */}
       <div style={{ marginBottom: '2rem' }}>
         <Link href="/dashboard" className="ts-text is-link is-small">
@@ -101,86 +92,102 @@ export default function NewListPage() {
         <p className="ts-text is-secondary">設定你的願望清單基本資訊，並邀請夥伴一起加入</p>
       </div>
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="app-stack">
+        <TemplatePicker value={templateId} onChange={setTemplateId} />
+
         {/* Basic Info */}
-        <div className="ts-box" style={{ marginBottom: '1.5rem' }}>
+        <div className="ts-box">
           <div className="ts-content">
             <h3 className="ts-header">基本資訊</h3>
 
-            <div className="ts-wrap is-vertical" style={{ gap: '1rem', marginTop: '1rem' }}>
-              <div className="ts-input is-fluid">
+            <div className="app-stack">
+              <label>
+                清單名稱
                 <input
                   type="text"
+                  className="app-field"
                   maxLength={255}
-                  aria-label="清單名稱"
-                  placeholder="清單名稱（例如：今年想一起完成的事）"
+                  placeholder="例如：今年想一起完成的事"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   required
                 />
-              </div>
+              </label>
 
-              <div className="ts-input is-fluid">
+              <label>
+                清單描述（選填）
                 <textarea
-                  placeholder="清單描述（選填）"
+                  className="app-field"
                   rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                 />
-              </div>
+              </label>
             </div>
           </div>
         </div>
 
         {/* Categories */}
-        <div className="ts-box" style={{ marginBottom: '1.5rem' }}>
-          <div className="ts-content">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 className="ts-header">分類標籤</h3>
-              <button
-                type="button"
-                onClick={addCategory}
-                className="ts-button is-small is-outlined"
-              >
-                <span className="ts-icon is-plus-icon"></span>
-                新增分類
-              </button>
-            </div>
-            <p className="ts-text is-secondary is-small">自訂分類幫助你組織願望清單項目</p>
+        {!templateId && (
+          <div className="ts-box">
+            <div className="ts-content">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <h3 className="ts-header">分類標籤</h3>
+                <button
+                  type="button"
+                  onClick={addCategory}
+                  className="ts-button is-small is-outlined"
+                >
+                  <span className="ts-icon is-plus-icon"></span>
+                  新增分類
+                </button>
+              </div>
+              <p className="ts-text is-secondary is-small">建立後還可以再新增或修改。</p>
 
-            <div className="ts-wrap is-vertical" style={{ gap: '0.5rem', marginTop: '1rem' }}>
-              {categories.map((category, index) => (
-                <div key={index} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                  <input
-                    type="color"
-                    value={category.color}
-                    onChange={(e) => updateCategory(index, 'color', e.target.value)}
-                    style={{ width: '40px', height: '40px', border: 'none', cursor: 'pointer' }}
-                  />
-                  <div className="ts-input is-fluid">
+              <div className="ts-wrap is-vertical" style={{ gap: '0.5rem', marginTop: '1rem' }}>
+                {categories.map((category, index) => (
+                  <div key={index} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                     <input
-                      type="text"
-                      placeholder="分類名稱"
-                      value={category.name}
-                      onChange={(e) => updateCategory(index, 'name', e.target.value)}
+                      type="color"
+                      aria-label={`分類 ${index + 1} 的顏色`}
+                      value={category.color}
+                      onChange={(e) => updateCategory(index, 'color', e.target.value)}
+                      style={{ width: '40px', height: '40px', border: 'none', cursor: 'pointer' }}
                     />
+                    <div className="ts-input is-fluid">
+                      <input
+                        type="text"
+                        aria-label={`分類 ${index + 1} 的名稱`}
+                        placeholder="分類名稱"
+                        maxLength={100}
+                        value={category.name}
+                        onChange={(e) => updateCategory(index, 'name', e.target.value)}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={`移除分類 ${category.name || index + 1}`}
+                      onClick={() => removeCategory(index)}
+                      className="ts-button is-icon is-ghost"
+                    >
+                      <span className="ts-icon is-xmark-icon"></span>
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => removeCategory(index)}
-                    className="ts-button is-icon is-ghost"
-                  >
-                    <span className="ts-icon is-xmark-icon"></span>
-                  </button>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
-        <p className="ts-text is-secondary" style={{ marginBottom: '1.5rem' }}>
+        <p className="ts-text is-secondary">
           建立後，可在清單頁產生邀請連結分享給夥伴。
         </p>
+
+        {error && (
+          <div role="alert" className="ts-notice is-negative">
+            <div className="content">{error}</div>
+          </div>
+        )}
 
         {/* Submit */}
         <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>

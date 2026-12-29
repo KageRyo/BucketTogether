@@ -115,7 +115,11 @@ export interface PendingInvite extends ListMembership {
 export interface CreateListInput {
   title: string
   description?: string | null
-  categories?: Array<{ name: string; color?: string }>
+  categories?: Array<{
+    name: string
+    color?: string
+    items?: Array<Omit<CreateItemInput, 'categoryId'>>
+  }>
 }
 
 export interface UpdateListInput {

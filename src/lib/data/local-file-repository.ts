@@ -620,19 +620,20 @@ export class LocalFileRepository implements DataRepository {
         joinedAt: createdAt,
       })
 
-      const categories = input.categories ?? []
-      categories.forEach((category, index) => {
-        const name = category.name.trim()
-        if (name) {
-          data.categories.push({
-            id: randomUUID(),
-            listId: list.id,
-            name: requiredText(name, '分類名稱', 100),
-            color: validateColor(category.color || '#3b82f6'),
-            order: index,
-            createdAt,
-          })
-        }
+      input.categories?.forEach((category, index) => {
+        if (!category.name.trim()) return
+        const categoryId = randomUUID()
+        data.categories.push({
+          id: categoryId,
+          listId: list.id,
+          name: requiredText(category.name, '分類名稱', 100),
+          color: validateColor(category.color || '#3b82f6'),
+          order: index,
+          createdAt,
+        })
+        category.items?.forEach((item) =>
+          this.insertItem(data, userId, list.id, { ...item, categoryId }),
+        )
       })
 
       return this.details(data, userId, list)
@@ -784,6 +785,39 @@ export class LocalFileRepository implements DataRepository {
     })
   }
 
+  private insertItem(
+    data: LocalData,
+    userId: string,
+    listId: string,
+    input: CreateItemInput,
+  ): ListItem {
+    validateItem(input)
+    const createdAt = now()
+    const currentItems = data.items.filter((item) => item.listId === listId)
+    const item: ListItem = {
+      id: randomUUID(),
+      listId,
+      categoryId: input.categoryId || null,
+      title: requiredText(input.title, '項目標題', 500),
+      version: 1,
+      description: input.description?.trim() || null,
+      isCompleted: false,
+      completedAt: null,
+      completedBy: null,
+      dueDate: input.dueDate || null,
+      priority: input.priority || null,
+      order:
+        currentItems.length > 0
+          ? Math.max(...currentItems.map((candidate) => candidate.order)) + 1
+          : 0,
+      createdBy: userId,
+      createdAt,
+      updatedAt: createdAt,
+    }
+    data.items.push(item)
+    return item
+  }
+
   async createItem(userId: string, listId: string, input: CreateItemInput): Promise<ListItem> {
     return this.withData((data) => {
       const list = this.list(data, listId)
@@ -796,31 +830,8 @@ export class LocalFileRepository implements DataRepository {
       ) {
         throw new DataError('VALIDATION_ERROR', '分類不屬於此清單')
       }
-      const createdAt = now()
-      validateItem(input)
-      const currentItems = data.items.filter((item) => item.listId === listId)
-      const item: ListItem = {
-        id: randomUUID(),
-        listId,
-        categoryId: input.categoryId || null,
-        title: requiredText(input.title, '項目標題', 500),
-        version: 1,
-        description: input.description?.trim() || null,
-        isCompleted: false,
-        completedAt: null,
-        completedBy: null,
-        dueDate: input.dueDate || null,
-        priority: input.priority || null,
-        order:
-          currentItems.length > 0
-            ? Math.max(...currentItems.map((candidate) => candidate.order)) + 1
-            : 0,
-        createdBy: userId,
-        createdAt,
-        updatedAt: createdAt,
-      }
-      data.items.push(item)
-      list.updatedAt = createdAt
+      const item = this.insertItem(data, userId, listId, input)
+      list.updatedAt = item.createdAt
       return item
     }, true)
   }

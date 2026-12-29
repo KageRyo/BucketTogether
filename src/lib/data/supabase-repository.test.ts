@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import postgres from 'postgres'
 import { readFile } from 'node:fs/promises'
+import { templateCategories } from '../lists/templates'
 import { SupabaseRepository } from './supabase-repository'
 import { repositoryContract } from './repository-contract'
 
@@ -73,6 +74,33 @@ integration('Supabase PostgreSQL integration (disposable database only)', () => 
       }),
     ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' })
     expect(await repo.listLists(user.id)).toEqual([])
+  })
+  it('leaves no rows behind when the database fails partway through a template', async () => {
+    await db`TRUNCATE users, rate_limits CASCADE`
+    const repo = new SupabaseRepository(db)
+    const user = await repo.resolveOAuthUser({
+      provider: 'line',
+      providerAccountId: 'partial-template',
+      displayName: 'Partial',
+    })
+    const input = { title: 'Partial', categories: templateCategories('travel') }
+    const counts = async () =>
+      (
+        await db`SELECT (SELECT count(*)::int FROM lists) AS lists, (SELECT count(*)::int FROM list_members) AS members, (SELECT count(*)::int FROM categories) AS categories, (SELECT count(*)::int FROM items) AS items`
+      )[0]
+    await db.unsafe(`
+      CREATE FUNCTION fail_fifth_item() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN RAISE EXCEPTION 'forced failure after % items', NEW."order"; END $$;
+      CREATE TRIGGER fail_fifth_item BEFORE INSERT ON items
+      FOR EACH ROW WHEN (NEW."order" = 4) EXECUTE FUNCTION fail_fifth_item()`)
+    try {
+      await expect(repo.createList(user.id, input)).rejects.toThrow('forced failure after 4 items')
+      expect(await counts()).toEqual({ lists: 0, members: 0, categories: 0, items: 0 })
+    } finally {
+      await db.unsafe('DROP TRIGGER fail_fifth_item ON items; DROP FUNCTION fail_fifth_item()')
+    }
+    await repo.createList(user.id, input)
+    expect(await counts()).toEqual({ lists: 1, members: 1, categories: 3, items: 9 })
   })
   it('deduplicates concurrent first logins and rejects expired invitations', async () => {
     const repo = new SupabaseRepository(db)

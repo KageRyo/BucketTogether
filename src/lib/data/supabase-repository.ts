@@ -323,17 +323,19 @@ export class SupabaseRepository implements DataRepository {
         [list.id, userId],
       )
       for (const [order, category] of (input.categories ?? []).entries()) {
-        if (category.name.trim())
-          await rows(
-            tx,
-            'INSERT INTO categories (list_id, name, color, "order") VALUES ($1, $2, $3, $4)',
-            [
-              list.id,
-              requiredText(category.name, '分類名稱', 100),
-              validateColor(category.color || '#3b82f6'),
-              order,
-            ],
-          )
+        if (!category.name.trim()) continue
+        const [{ id: categoryId }] = await rows<{ id: string }>(
+          tx,
+          'INSERT INTO categories (list_id, name, color, "order") VALUES ($1, $2, $3, $4) RETURNING id',
+          [
+            list.id,
+            requiredText(category.name, '分類名稱', 100),
+            validateColor(category.color || '#3b82f6'),
+            order,
+          ],
+        )
+        for (const item of category.items ?? [])
+          await this.insertItem(tx, userId, list.id, { ...item, categoryId })
       }
       return this.details(tx, userId, list.id)
     }) as Promise<ListDetails>
@@ -490,25 +492,33 @@ export class SupabaseRepository implements DataRepository {
     )
       throw new DataError('VALIDATION_ERROR', '分類不屬於此清單')
   }
-  async createItem(userId: string, listId: string, input: CreateItemInput): Promise<ListItem> {
+  private async insertItem(
+    db: DB,
+    userId: string,
+    listId: string,
+    input: CreateItemInput,
+  ): Promise<ListItem> {
     validateItem(input)
+    return (
+      await rows<ListItem>(
+        db,
+        'INSERT INTO items (list_id, category_id, title, description, due_date, priority, created_by, "order") VALUES ($1, $2, $3, $4, $5, $6, $7, (SELECT coalesce(max("order"), -1) + 1 FROM items WHERE list_id = $1)) RETURNING *',
+        [
+          listId,
+          input.categoryId || null,
+          requiredText(input.title, '項目標題', 500),
+          input.description?.trim() || null,
+          input.dueDate || null,
+          input.priority || null,
+          userId,
+        ],
+      )
+    )[0]
+  }
+  async createItem(userId: string, listId: string, input: CreateItemInput): Promise<ListItem> {
     return this.mutate(userId, listId, 'edit', async (tx) => {
       await this.validateCategory(tx, listId, input.categoryId)
-      return (
-        await rows<ListItem>(
-          tx,
-          'INSERT INTO items (list_id, category_id, title, description, due_date, priority, created_by, "order") VALUES ($1, $2, $3, $4, $5, $6, $7, (SELECT coalesce(max("order"), -1) + 1 FROM items WHERE list_id = $1)) RETURNING *',
-          [
-            listId,
-            input.categoryId || null,
-            requiredText(input.title, '項目標題', 500),
-            input.description?.trim() || null,
-            input.dueDate || null,
-            input.priority || null,
-            userId,
-          ],
-        )
-      )[0]
+      return this.insertItem(tx, userId, listId, input)
     })
   }
   async updateItem(
