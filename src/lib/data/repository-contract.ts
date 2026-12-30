@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { LIST_TEMPLATES, templateCategories } from '../lists/templates'
 import type { DataRepository } from './repository'
 
 // This suite is also invoked by the PostgreSQL integration tests.
@@ -190,6 +191,66 @@ export function repositoryContract(
       await expect(
         repository.deleteCategory(owner, b.id, a.categories[0].id),
       ).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    })
+    it.each(LIST_TEMPLATES.map((template) => template.id))(
+      'creates the list, owner membership, categories and items of the %s template',
+      async (id) => {
+        const template = LIST_TEMPLATES.find((candidate) => candidate.id === id)!
+        const list = await repository.createList(owner, {
+          title: 'From template',
+          categories: templateCategories(id),
+        })
+        expect(await repository.getList(owner, list.id)).toEqual(list)
+        expect(list.members).toMatchObject([{ userId: owner, role: 'owner', status: 'accepted' }])
+        expect(
+          list.categories.map((category) => ({
+            name: category.name,
+            color: category.color,
+            items: list.items
+              .filter((item) => item.categoryId === category.id)
+              .map((item) => item.title),
+          })),
+        ).toEqual(template.categories)
+        expect(list.items.map((item) => item.order)).toEqual(list.items.map((_, index) => index))
+      },
+    )
+    it('lets editors change and delete goals that came from a template', async () => {
+      const list = await repository.createList(owner, {
+        title: 'From template',
+        categories: templateCategories('travel'),
+      })
+      const [first, second] = list.items
+      await repository.updateItem(owner, list.id, first.id, {
+        title: 'Changed',
+        isCompleted: true,
+        expectedVersion: first.version,
+      })
+      await repository.deleteItem(owner, list.id, second.id)
+      await repository.deleteCategory(owner, list.id, list.categories[1].id)
+      const updated = await repository.getList(owner, list.id)
+      expect(updated.items).toHaveLength(list.items.length - 1)
+      expect(updated.items[0]).toMatchObject({ title: 'Changed', isCompleted: true })
+      expect(updated.items.filter((item) => item.categoryId === null)).toHaveLength(
+        list.items.filter((item) => item.categoryId === list.categories[1].id).length,
+      )
+    })
+    it('validates initial items and leaves nothing behind when the last one is invalid', async () => {
+      for (const item of [
+        { title: 'x'.repeat(501) },
+        { title: ' ' },
+        { title: 'Bad date', dueDate: '2026-02-31' },
+        { title: 'Bad priority', priority: 'urgent' as 'high' },
+      ])
+        await expect(
+          repository.createList(owner, {
+            title: 'Partial',
+            categories: [
+              { name: 'Valid', items: [{ title: 'Valid' }] },
+              { name: 'Last', items: [{ title: 'Valid' }, item] },
+            ],
+          }),
+        ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' })
+      expect(await repository.listLists(owner)).toEqual([])
     })
     it('deletes owned data and anonymizes contributions to other lists', async () => {
       const owned = await repository.createList(owner, { title: 'Owned' })

@@ -4,13 +4,15 @@ BucketTogether 是給情侶、朋友與小團體一起規劃、分類並完成�
 
 ![BucketTogether 的清單頁：右上角顯示完成 40%，下方是新增目標的表單、篩選選項，以及標有分類、優先級和期限的目標](docs/images/list-overview.png)
 
+![建立清單頁：選擇「旅行願望」範本後，下方列出會加入的 3 個分類和 9 個目標](docs/images/list-templates.png)
+
 目前程式提供本地開發模式及公開測試版所需的伺服器功能。預設資料寫入 `.data/bucket-together.json`；正式環境使用 Supabase PostgreSQL，支援 LINE、Discord、Google 登入。外部 OAuth 憑證、託管與實際上線驗收仍需依部署文件完成。
 
 ## 已完成功能
 
 - 本地帳號密碼登入供開發測試；正式管理員使用 OAuth 登入。
 - LINE、Discord、Google OAuth，透過設定頁主動綁定登入方式，不依 Email 自動合併。
-- 清單建立、查看、設定、刪除。
+- 清單建立、查看、設定、刪除。建立時可以從空白開始，或選擇情侶、旅行、美食、年度目標範本，送出前就能預覽分類和目標。
 - 擁有權轉交給已加入的成員，原擁有者保留編輯權限。
 - 完整清單 JSON／CSV 匯出，排除成員及邀請資訊，詳見 [匯出格式](docs/list-export.md)。
 - 自訂分類與項目 CRUD、優先級、到期日、完成進度。

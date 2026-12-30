@@ -46,6 +46,7 @@
 - **按鈕：** 一個區塊只放一個 `is-primary`。次要動作用 `is-outlined`，刪除類用 `is-negative is-outlined`。
 - **登入按鈕：** 用 `is-line`、`is-discord`、`is-google`。
 - **輸入框：** 用 `app-field`，並附上看得見的標籤，不能只靠 placeholder。
+- **單選選項：** 需要說明文字時，把 `app-choice` 放在 `app-choices` 的 `fieldset` 裡，保留原生單選鈕，方向鍵才能切換。
 - **編輯目標：** 用 `app-editor` 和綠色粗框，讓人看出正在編輯哪一項。
 - **完成的目標：** 同時用勾選和刪除線表示，不只靠顏色。
 - **狀態訊息：** 加上 `role="status"`，螢幕報讀器才讀得到。
@@ -68,7 +69,7 @@
 這些是目前程式的狀況，不是範例：
 
 - 首頁圖示使用 `--ts-primary-500`，也就是 Tocas 的藍色，不是品牌綠色。
-- `src/` 裡有 102 處 `style=`，多數是間距和排列，可以逐步換成 class。
+- `src/` 裡有 98 處 `style=`，多數是間距和排列，可以逐步換成 class。
 - `src/components/ui` 的 `Button` 和 `Card` 沒有任何地方引用，頁面都直接寫 `ts-button`。要改用或刪除還沒決定，在那之前照現有頁面的寫法。
 - 輸入框外框和白底的對比是 2.36:1，低於 WCAG 對控制項建議的 3:1。
 - 主要按鈕保留了 Tocas 的深色外框，和主色不一致。

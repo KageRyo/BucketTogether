@@ -122,6 +122,61 @@ body {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
 }
+.app-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.app-choices legend {
+  margin-bottom: 0.75rem;
+  padding: 0;
+}
+.app-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border: 2px solid var(--app-border);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+}
+.app-choice:first-of-type {
+  grid-column: 1 / -1;
+}
+.app-choice:has(:checked) {
+  border-color: var(--app-primary);
+}
+.app-choice input {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.25rem 0 0;
+  accent-color: var(--app-primary);
+}
+.app-template-preview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.app-template-preview h3 {
+  margin: 0;
+}
+.app-template-preview ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  line-height: 1.7;
+}
+.app-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+}
 .app-item-row {
   flex-wrap: wrap;
   overflow-wrap: anywhere;
@@ -186,7 +241,9 @@ p {
   }
   body .ts-container .ts-grid,
   .app-editor-grid,
-  .app-item-view-controls {
+  .app-item-view-controls,
+  .app-choices,
+  .app-template-preview {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }

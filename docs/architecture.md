@@ -18,11 +18,15 @@ Every JWT callback re-reads the application account. Deleted users lose authoriz
 
 `DATA_BACKEND=supabase` uses the server-only `DATABASE_URL` and `postgres` driver, with verified TLS, a small connection pool and prepared statements disabled for Supabase's transaction pooler. No Supabase Auth, anon keys, service-role API keys, browser database clients or browser table grants are needed. All application tables enable RLS with no browser policies. The privileged server database connection is the trust boundary: keep it out of client bundles and logs.
 
-List mutations lock the list row before checking/editing related data. Creation of a list, owner membership and initial categories is one transaction. Reads of list details use a repeatable snapshot. Provider-identity advisory locks serialize concurrent first sign-ins. Invite acceptance locks the list then the invitation and consumes the token in the membership transaction.
+List mutations lock the list row before checking/editing related data. Creation of a list, owner membership, initial categories and initial items is one transaction. Reads of list details use a repeatable snapshot. Provider-identity advisory locks serialize concurrent first sign-ins. Invite acceptance locks the list then the invitation and consumes the token in the membership transaction.
 
 `version` on lists covers list settings; item changes update list `updated_at` without incrementing its settings version. Item versions cover item editing/completion and category removal. PATCH requires `expectedVersion`; stale writes return HTTP 409 without changes. The UI retains drafts and asks users to compare the current data before adopting the new baseline.
 
 Share tokens are random 256-bit values and only SHA-256 hashes are stored. Tokens arrive in URL fragments, then live only in tab sessionStorage during login. Invite previews disclose title/role/expiry to authenticated token holders. Acceptance is explicit, single-use and allowed for seven days. Existing accepted members retain their role. The owner can revoke and list token-free invite metadata.
+
+## Starter templates
+
+Templates are static data in `src/lib/lists/templates.ts`, used by both the preview and the server. `POST /api/lists` accepts an optional `templateId` and looks up the categories and items itself; an unknown ID returns HTTP 400. Client-sent `items` are always ignored, and client-sent `categories` are used only without a `templateId`. Template items go through the same validation as items added by hand and are ordinary items afterwards. To add a template, add an entry to `LIST_TEMPLATES`; the repository contract tests create every entry on both storage backends.
 
 ## Roles and deletion
 
