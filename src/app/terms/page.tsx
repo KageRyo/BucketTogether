@@ -2,7 +2,7 @@ import Link from 'next/link'
 export default function TermsPage() {
   return (
     <main className="ts-container is-narrow" style={{ padding: '3rem 1rem' }}>
-      <Link href="/">返回首頁</Link>
+      <Link href="/" className="app-link">返回首頁</Link>
       <h1>服務條款</h1>
       <div className="ts-box">
         <div className="ts-content app-stack">

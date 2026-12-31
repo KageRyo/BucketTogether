@@ -112,7 +112,7 @@ export default function JoinPage() {
             !error && <p>正在確認邀請…</p>
           )}
           <p>
-            <Link href="/lists">返回我的清單</Link>
+            <Link href="/lists" className="app-link">返回我的清單</Link>
           </p>
         </div>
       </div>

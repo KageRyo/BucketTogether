@@ -5,7 +5,7 @@ export default function PrivacyPage() {
   const retention = process.env.NEXT_PUBLIC_BACKUP_RETENTION_DAYS
   return (
     <main className="ts-container is-narrow" style={{ padding: '3rem 1rem' }}>
-      <Link href="/">返回首頁</Link>
+      <Link href="/" className="app-link">返回首頁</Link>
       <h1>隱私權政策</h1>
       <div className="ts-box">
         <div className="ts-content app-stack">
