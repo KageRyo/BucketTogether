@@ -89,7 +89,6 @@ export default function NewListPage() {
         <h1 className="ts-header is-large" style={{ marginTop: '0.5rem' }}>
           建立新清單
         </h1>
-        <p className="ts-text is-secondary">設定你的願望清單基本資訊，並邀請夥伴一起加入</p>
       </div>
 
       <form onSubmit={handleSubmit} className="app-stack">
@@ -198,7 +197,7 @@ export default function NewListPage() {
             {isLoading ? (
               <>
                 <span className="ts-icon is-spinning is-spinner-icon"></span>
-                建立中...
+                建立中…
               </>
             ) : (
               <>

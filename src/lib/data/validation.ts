@@ -41,7 +41,7 @@ export function checkVersion(version: number, expected: number) {
   if (!Number.isSafeInteger(expected) || expected < 1)
     throw new DataError('VALIDATION_ERROR', '缺少有效的資料版本')
   if (version !== expected)
-    throw new DataError('CONFLICT', '資料已被其他人更新，請重新載入後確認再儲存')
+    throw new DataError('CONFLICT', '有人剛改過，重新載入看一下再儲存')
 }
 export function tokenHash(token: string): string {
   return createHash('sha256').update(token).digest('hex')

@@ -56,7 +56,7 @@ export function InviteLinks({ listId }: { listId: string }) {
   }
   return (
     <section aria-label="邀請連結" style={{ marginTop: '1rem' }}>
-      <p>連結七天內有效，限一人使用。接受前不會取得清單權限。</p>
+      <p>連結七天內有效，只能給一個人用。對方接受後才看得到清單內容。</p>
       <div className="app-actions">
         <div className="ts-select">
           <select
@@ -80,7 +80,7 @@ export function InviteLinks({ listId }: { listId: string }) {
       {error && <p role="alert">{error}</p>}
       {url && (
         <div style={{ marginTop: '1rem' }}>
-          <label htmlFor="invite-url">請複製此連結分享給朋友</label>
+          <label htmlFor="invite-url">把這個連結傳給朋友</label>
           <div className="ts-input is-fluid">
             <input id="invite-url" readOnly value={url} onFocus={(e) => e.target.select()} />
           </div>
@@ -91,7 +91,7 @@ export function InviteLinks({ listId }: { listId: string }) {
               void navigator.clipboard
                 .writeText(url)
                 .then(() => setCopied(true))
-                .catch(() => setError('請選取上方連結手動複製'))
+                .catch(() => setError('沒有複製成功，請選取上面的連結再複製。'))
             }}
           >
             {copied ? '已複製' : '複製連結'}

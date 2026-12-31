@@ -14,5 +14,5 @@ export async function enforceRateLimit(
   seconds = 60,
 ) {
   if (!(await repository.consumeRateLimit(tokenHash(key), limit, seconds)))
-    throw new DataError('RATE_LIMITED', '操作過於頻繁，請稍後再試')
+    throw new DataError('RATE_LIMITED', '操作太快了，等一下再試')
 }

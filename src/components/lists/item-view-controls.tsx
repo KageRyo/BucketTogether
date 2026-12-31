@@ -45,7 +45,7 @@ export function ItemViewControls({ view, categories, categoryRemoved, visibleCou
         <p role="status" className="ts-text is-secondary is-small">顯示 {visibleCount} / 共 {totalCount} 個目標</p>
         <button type="button" className="ts-button is-small is-outlined" disabled={!active} onClick={() => onChange({ ...DEFAULT_ITEM_VIEW })}>清除篩選與排序</button>
       </div>
-      {categoryRemoved && <p role="status">原分類已移除，已顯示所有分類。</p>}
+      {categoryRemoved && <p role="status">這個分類被刪掉了，先顯示全部。</p>}
     </div>
   )
 }

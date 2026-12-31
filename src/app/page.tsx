@@ -13,7 +13,7 @@ export default function HomePage() {
           BucketTogether
         </h1>
         <p className="ts-text is-secondary is-large">
-          與你的另一半或好友一起規劃、追蹤並完成人生目標！
+          和另一半或朋友列出想一起做的事，做完一件勾一件。
         </p>
       </div>
 
@@ -29,7 +29,7 @@ export default function HomePage() {
               <h3 className="ts-header" style={{ marginTop: '0.5rem' }}>
                 共享清單
               </h3>
-              <p className="ts-text is-secondary">邀請另一半或好友一起編輯管理清單</p>
+              <p className="ts-text is-secondary">邀請另一半或朋友一起編輯</p>
             </div>
           </div>
         </div>
@@ -43,7 +43,7 @@ export default function HomePage() {
               <h3 className="ts-header" style={{ marginTop: '0.5rem' }}>
                 自訂分類
               </h3>
-              <p className="ts-text is-secondary">依照喜好建立專屬分類標籤</p>
+              <p className="ts-text is-secondary">分類的名稱和顏色自己訂</p>
             </div>
           </div>
         </div>
@@ -57,7 +57,7 @@ export default function HomePage() {
               <h3 className="ts-header" style={{ marginTop: '0.5rem' }}>
                 進度追蹤
               </h3>
-              <p className="ts-text is-secondary">清楚掌握每個目標的完成狀態</p>
+              <p className="ts-text is-secondary">隨時看得到完成了幾個</p>
             </div>
           </div>
         </div>
@@ -67,12 +67,12 @@ export default function HomePage() {
       <div className="ts-center">
         <Link href="/login" className="ts-button is-large is-start-icon">
           <span className="ts-icon is-users-icon"></span>
-          登入並開始共同清單
+          登入，開始列清單
         </Link>
       </div>
 
       <p className="ts-center" style={{ marginTop: '1rem' }}>
-        支援 LINE、Discord 與 Google 登入
+        目前使用 Our Little World 的帳號登入
       </p>
       {/* Footer */}
       <footer className="ts-center" style={{ marginTop: '4rem', paddingBottom: '2rem' }}>

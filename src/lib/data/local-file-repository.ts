@@ -91,7 +91,7 @@ async function seedData(): Promise<LocalData> {
       {
         id: adminId,
         email: 'admin@bucket.local',
-        displayName: '本地管理員',
+        displayName: '本機管理員',
         pictureUrl: null,
         role: 'admin',
         authProvider: 'credentials',
@@ -126,7 +126,7 @@ async function seedData(): Promise<LocalData> {
       {
         id: listId,
         title: '我們的共同目標',
-        description: '本地開發用的範例清單',
+        description: '本機開發用的範例清單',
         coverImage: null,
         ownerId: alexId,
         version: 1,
@@ -298,7 +298,7 @@ export class LocalFileRepository implements DataRepository {
   private requireView(data: LocalData, userId: string, list: BucketList): MemberRole {
     const role = this.role(data, userId, list)
     if (!role) {
-      throw new DataError('FORBIDDEN', '您沒有權限查看此清單')
+      throw new DataError('FORBIDDEN', '你沒有權限看這份清單')
     }
     return role
   }
@@ -314,7 +314,7 @@ export class LocalFileRepository implements DataRepository {
   private requireItemEdit(data: LocalData, userId: string, list: BucketList): MemberRole {
     const role = this.requireView(data, userId, list)
     if (role === 'viewer') {
-      throw new DataError('FORBIDDEN', '您只有查看權限')
+      throw new DataError('FORBIDDEN', '你只能查看這份清單')
     }
     return role
   }
@@ -507,7 +507,7 @@ export class LocalFileRepository implements DataRepository {
         !i.acceptedAt &&
         Date.parse(i.expiresAt) > Date.now(),
     )
-    if (!invite) throw new DataError('NOT_FOUND', '邀請已失效、使用或撤銷')
+    if (!invite) throw new DataError('NOT_FOUND', '這個邀請已經過期、用過或被撤銷了')
     return invite
   }
 
@@ -949,7 +949,7 @@ export class LocalFileRepository implements DataRepository {
         (candidate) => candidate.email?.toLowerCase() === email.trim().toLowerCase(),
       )
       if (!invitedUser) {
-        throw new DataError('NOT_FOUND', '找不到此 Email 的使用者，請先建立本地測試帳號')
+        throw new DataError('NOT_FOUND', '找不到此 Email 的使用者，請先建立本機測試帳號')
       }
       if (invitedUser.id === list.ownerId) {
         throw new DataError('CONFLICT', '清單擁有者已是成員')

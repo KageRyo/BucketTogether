@@ -9,7 +9,7 @@ import { UnauthorizedError } from './errors'
 export async function requireApiUserId(request?: Request): Promise<string> {
   const session = await getServerSession(authOptions)
   if (!session?.user?.id) {
-    throw new UnauthorizedError('未授權，請先登入')
+    throw new UnauthorizedError('請先登入')
   }
   if (!(await getDataRepository().getUserById(session.user.id)))
     throw new UnauthorizedError('帳號已失效')
@@ -81,7 +81,7 @@ export function apiErrorResponse(error: unknown): NextResponse {
   console.error(
     JSON.stringify({ event: 'api_error', kind: error instanceof Error ? error.name : 'unknown' }),
   )
-  return NextResponse.json({ error: '伺服器錯誤' }, { status: 500 })
+  return NextResponse.json({ error: '伺服器出了問題，請稍後再試' }, { status: 500 })
 }
 
 export function optionalString(value: unknown): string | undefined {

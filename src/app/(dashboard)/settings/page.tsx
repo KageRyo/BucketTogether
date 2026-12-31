@@ -88,7 +88,7 @@ export default function SettingsPage() {
                   <span>已綁定</span>
                 </div>
               ) : (
-                !providers.length && <p>目前使用本地測試帳號。</p>
+                !providers.length && <p>目前使用本機測試帳號。</p>
               )}
             </div>
           )}

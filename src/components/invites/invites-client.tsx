@@ -33,7 +33,6 @@ export function InvitesClient({ initialInvites }: { initialInvites: PendingInvit
     <div className="ts-container" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
       <div style={{ marginBottom: '2rem' }}>
         <h1 className="ts-header is-large"><span className="ts-icon is-envelope-icon"></span>邀請通知</h1>
-        <p className="ts-text is-secondary">查看並管理你收到的清單邀請</p>
       </div>
 
       {error && <div className="ts-notice is-negative" style={{ marginBottom: '1rem' }}><div className="content">{error}</div></div>}

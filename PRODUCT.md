@@ -41,7 +41,7 @@ The interface uses Traditional Chinese as written in Taiwan. Address the person 
 | 高、中、低 | high, medium, low |
 | 擁有者、可編輯、僅查看 | owner, editor, viewer |
 
-Before an action that deletes something or affects other people, say what will happen, for example 「轉移後你將無法再管理成員」.
+Before an action that deletes something or affects other people, say what will happen, for example 「轉移後你不能再管理成員」.
 
 The labels for roles and priorities are in `src/lib/lists/labels.ts`.
 
