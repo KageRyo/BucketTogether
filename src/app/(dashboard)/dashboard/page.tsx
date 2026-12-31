@@ -41,7 +41,7 @@ export default async function DashboardPage() {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
         <div className="ts-header"><span className="ts-icon is-list-icon"></span>我的清單</div>
-        {lists.length > 0 && <Link href="/lists" className="ts-text is-link is-small">查看全部</Link>}
+        {lists.length > 0 && <Link href="/lists" className="ts-text is-link is-small app-link">查看全部</Link>}
       </div>
 
       {lists.length > 0 ? (

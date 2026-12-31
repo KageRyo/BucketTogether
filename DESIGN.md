@@ -12,6 +12,8 @@ The base is [Tocas UI](https://tocas-ui.com/) 5.0.2, loaded from a CDN in `src/a
 | Primary on hover | `#106537` | `--app-primary-hover` |
 | Page background | `#f8f9fa` | `--app-bg` |
 | Text | `#183327` | `--app-text` |
+| Secondary text | `#5c6a62` | `--app-muted` |
+| Delete and errors | `#cf1322` | `--ts-negative-500` |
 | Dividers | `#d8e2dc` | `--app-border` |
 | Input border | `#7a8c7d` | `--app-field-border` |
 | Keyboard focus | `#2968b2` | `--app-focus` |
@@ -55,6 +57,7 @@ Headings and small text use Tocas's `ts-header`, `is-small`, `is-large` and `is-
 
 - At 768px and below, the sidebar moves to the top and columns become one.
 - Input text on phones is at least 16px, or iOS zooms the page.
+- Buttons, inputs and navigation links are at least 44px high on phones.
 - All animation stops when the system asks for reduced motion.
 
 ## Adding a page

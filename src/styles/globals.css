@@ -6,6 +6,8 @@
   --app-text: #183327;
   --app-field-border: #7a8c7d;
   --app-focus: #2968b2;
+  --app-muted: #5c6a62;
+  --ts-negative-500: #cf1322;
 }
 * {
   box-sizing: border-box;
@@ -82,8 +84,16 @@ body {
   padding-top: 1rem;
   overflow-wrap: anywhere;
 }
+body .ts-text.is-secondary {
+  color: var(--app-muted);
+}
 .app-main {
   min-width: 0;
+}
+.app-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .app-auth {
   width: 100%;
@@ -230,7 +240,8 @@ p {
     border-bottom: 1px solid var(--app-border);
   }
   .app-brand {
-    margin-bottom: 0.75rem;
+    margin-bottom: 0;
+    line-height: 44px;
   }
   .app-sidebar nav {
     flex-direction: row;
@@ -265,8 +276,49 @@ p {
   .app-item-row > input {
     flex-shrink: 0;
   }
-  .app-field {
+  .app-field,
+  body .ts-input input,
+  body .ts-input textarea,
+  body .ts-select select,
+  body .ts-select.is-small select {
+    min-height: 44px;
     font-size: 16px;
+  }
+  body .ts-select select {
+    min-height: 0;
+  }
+  body .ts-button,
+  body .ts-button.is-small,
+  body .ts-button.is-large,
+  body .ts-input:not(:has(textarea)),
+  body .ts-select,
+  body .ts-select.is-small {
+    --height: 44px;
+  }
+  body .ts-button.is-icon {
+    min-width: 44px;
+  }
+  .app-sidebar nav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  body input[type='color'] {
+    flex-shrink: 0;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    font-size: 16px;
+  }
+  .app-item-row > input[type='checkbox'] {
+    width: 24px;
+    height: 24px;
+    margin: 10px;
+  }
+  .app-choice {
+    min-height: 44px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

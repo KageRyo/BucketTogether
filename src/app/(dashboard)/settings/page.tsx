@@ -95,28 +95,30 @@ export default function SettingsPage() {
         </div>
       </section>
       <section className="ts-box is-negative" style={{ margin: '1.5rem 0' }}>
-        <div className="ts-content app-stack">
-          <h2 className="ts-header">刪除帳號</h2>
-          <p>
-            這會永久刪除你的帳號、登入綁定及你擁有的所有清單，並退出其他人的清單。其他清單中的共同編輯內容會保留，作者與完成者改為匿名。備份中的資料依備份保留期間到期移除。
-          </p>
-          <label>
-            輸入 DELETE 確認
-            <input
-              className="app-field"
-              value={confirmation}
-              onChange={(e) => setConfirmation(e.target.value)}
-              autoComplete="off"
-            />
-          </label>
-          <button
-            type="button"
-            className="ts-button is-negative"
-            disabled={busy || confirmation !== 'DELETE'}
-            onClick={() => void deleteAccount()}
-          >
-            永久刪除帳號與擁有的清單
-          </button>
+        <div className="ts-content">
+          <div className="app-stack">
+            <h2 className="ts-header">刪除帳號</h2>
+            <p>
+              這會永久刪除你的帳號、登入綁定及你擁有的所有清單，並退出其他人的清單。其他清單中的共同編輯內容會保留，作者與完成者改為匿名。備份中的資料依備份保留期間到期移除。
+            </p>
+            <label>
+              輸入 DELETE 確認
+              <input
+                className="app-field"
+                value={confirmation}
+                onChange={(e) => setConfirmation(e.target.value)}
+                autoComplete="off"
+              />
+            </label>
+            <button
+              type="button"
+              className="ts-button is-negative"
+              disabled={busy || confirmation !== 'DELETE'}
+              onClick={() => void deleteAccount()}
+            >
+              永久刪除帳號與擁有的清單
+            </button>
+          </div>
         </div>
       </section>
       <button

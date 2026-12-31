@@ -82,7 +82,7 @@ export default function NewListPage() {
     <div className="ts-container is-narrow" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
       {/* Header */}
       <div style={{ marginBottom: '2rem' }}>
-        <Link href="/dashboard" className="ts-text is-link is-small">
+        <Link href="/dashboard" className="ts-text is-link is-small app-link">
           <span className="ts-icon is-arrow-left-icon"></span>
           返回首頁
         </Link>

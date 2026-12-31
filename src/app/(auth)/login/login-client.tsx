@@ -132,7 +132,7 @@ export function LoginClient({
         </div>
       </div>
       <p className="ts-center">
-        <Link href="/">返回首頁</Link>
+        <Link href="/" className="app-link">返回首頁</Link>
       </p>
     </main>
   )
