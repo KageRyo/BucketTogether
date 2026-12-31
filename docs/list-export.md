@@ -1,27 +1,32 @@
-# 清單匯出
+# Exporting a list
 
-已獲清單存取權的使用者（包含 viewer）可在清單頁下載 JSON 或 CSV；待接受的邀請不授權匯出。每次下載會重新檢查登入及清單權限；平台管理員未加入清單時不能匯出。匯出完整清單，不受畫面篩選影響，也不會刪除或修改資料。
+Anyone with access to a list, including viewers, can download it as JSON or CSV. A pending invite gives no access, and neither does being a platform admin. Sign-in and access are checked on every download. The export holds the whole list whatever the page is filtered to. There is no import.
 
-API：`GET /api/lists/{id}/export?format=json`（預設）或 `format=csv`。回應為 UTF-8 附件，檔名為 `bucket-list-{清單 ID}-{UTC 日期}.{格式}`，禁止快取。每個使用者每分鐘最多 10 次；超限回傳 429。單一輸出上限 **4 MiB**（含 UTF-8 編碼與 BOM），超過則回傳 400，不會截斷資料。空清單可正常下載；目前沒有匯入／還原功能。4 MiB 上限留在 [Vercel 4.5 MB 回應限制](https://vercel.com/docs/functions/limitations)之內，不依賴部署平台的串流行為。
+`GET /api/lists/{id}/export?format=json` is the default; use `format=csv` for CSV. The response is a UTF-8 attachment named `bucket-list-{list ID}-{UTC date}.{format}` and is never cached.
 
-## JSON schemaVersion 1
+- Each person can export 10 times a minute. After that the API returns HTTP 429.
+- One file can be at most **4 MiB**, including its encoding and BOM. A larger list returns HTTP 400 and is never cut short. The limit stays below [Vercel's 4.5 MB response limit](https://vercel.com/docs/functions/limitations).
 
-頂層固定為 `schemaVersion`、`exportedAt`（UTC ISO 時間）、`list`、`categories`、`items`：
+## JSON, schemaVersion 1
 
-- `list`：`id`、`title`、`description`、`coverImage`、`createdAt`、`updatedAt`。
-- `categories[]`：`id`、`name`、`color`、`order`、`createdAt`。
-- `items[]`：`id`、`categoryId`、`title`、`description`、`isCompleted`、`completedAt`、`dueDate`、`priority`、`order`、`createdAt`、`updatedAt`。
+The top level has `schemaVersion`, `exportedAt` (UTC, ISO format), `list`, `categories` and `items`:
 
-清單、分類及項目 ID 保留穩定關聯；`categoryId: null` 表示未分類。選填欄位保留 `null`，期限為 `YYYY-MM-DD`，優先級為 `low`／`medium`／`high` 或 `null`。排序值與完成時間保留；內部更新版本、擁有者／作者／完成人帳號 ID、成員名冊、Email、OAuth、session 及邀請資訊不匯出。使用者自行輸入在標題或描述中的文字仍會完整保留。
+- `list`: `id`, `title`, `description`, `coverImage`, `createdAt`, `updatedAt`.
+- `categories[]`: `id`, `name`, `color`, `order`, `createdAt`.
+- `items[]`: `id`, `categoryId`, `title`, `description`, `isCompleted`, `completedAt`, `dueDate`, `priority`, `order`, `createdAt`, `updatedAt`.
 
-## CSV schema v1
+IDs are the ones used in the database, so goals still point to their categories. `categoryId: null` means no category. Empty optional fields stay `null`. Due dates are `YYYY-MM-DD`, and priority is `low`, `medium`, `high` or `null`.
 
-CSV 為每個項目一列，欄位依序是：
+The export leaves out internal versions, the account IDs of owners, authors and people who finished a goal, the member list, e-mail addresses, sign-in data, sessions and invites. Text that people typed into a title or description is kept as it is.
+
+## CSV, schema v1
+
+There is one row for each goal, with these columns:
 
 ```text
 id,category_id,category,title,description,is_completed,completed_at,due_date,priority,order,created_at,updated_at
 ```
 
-未分類／空值為空字串，完成狀態為 `true`／`false`。空清單僅有標頭。CSV 不包含清單屬性或沒有項目的分類；需要完整封存時請選 JSON。
+Missing values are empty, and `is_completed` is `true` or `false`. An empty list has only the header. CSV leaves out the list's own details and categories without goals, so choose JSON for a full copy.
 
-輸出含 UTF-8 BOM，記錄使用 CRLF；所有儲存格加雙引號，內含雙引號重複轉義，保留逗號及換行。若儲存格在空白或控制字元之後以 `=`、`+`、`-`、`@` 開頭，會在最前面加單引號，降低試算表公式執行風險；部分軟體會顯示該單引號。JSON 保留原文。
+The file has a UTF-8 BOM and CRLF line endings. Every cell is in double quotes, with quotes inside a cell doubled. If a cell starts with `=`, `+`, `-` or `@`, even after spaces or control characters, a single quote is added in front so that a spreadsheet does not run it as a formula. Some programs show that quote. JSON keeps the original text.

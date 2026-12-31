@@ -1,38 +1,39 @@
-# 安全政策
+# Security policy
 
-## 支援版本
+## Supported version
 
-目前還沒有正式發行版本，只修正 `main` 分支的最新程式。
+There is no formal release yet. Only the latest code on `main` gets fixes.
 
-## 回報漏洞
+## Reporting a problem
 
-請不要開公開 issue。請用 GitHub 的[私下回報表單](https://github.com/KageRyo/BucketTogether/security/advisories/new)，並附上：
+Please do not open a public issue. Use GitHub's [private report form](https://github.com/KageRyo/BucketTogether/security/advisories/new) and include:
 
-- commit、執行方式（本地 JSON 或 PostgreSQL）和相關設定。
-- 重現步驟，以及可能造成的影響。
+- the commit, how you run it (local JSON or PostgreSQL) and any settings that matter
+- how to reproduce the problem, and what someone could do with it
 
-送出前請移除登入憑證、session cookie、邀請連結和真實的清單內容。
+Remove credentials, session cookies, invite links and real list content before you send it.
 
-## 屬於安全問題
+## What counts
 
-- 沒加入清單的人，包括平台管理員，能查看或修改清單。
-- 成員做到超出自己角色的操作，例如「僅查看」的成員能修改目標。
-- 猜出、重複使用或洩漏邀請連結的 token。
-- 帳號被錯誤合併，或登入平台被綁到別人的帳號。
-- 刪除帳號後，舊的 session 仍然有效。
-- 繞過 Origin 檢查或寫入次數限制。
-- 錯誤紀錄或 API 回應洩漏憑證、Email 或清單內容。
+- Someone who has not joined a list, including a platform admin, can read or change it.
+- A member can do more than their role allows, such as a viewer changing a goal.
+- An invite token can be guessed, used twice or leaked.
+- Accounts are merged by mistake, or a sign-in method is linked to someone else's account.
+- Another website can use `/api/world`, or someone from Our Little World reaches another pair's list.
+- An old session still works after the account is deleted.
+- The Origin check or rate limits can be bypassed.
+- Logs or API responses leak credentials, e-mail addresses or list content.
 
-## 不屬於安全問題
+## What does not
 
-- 公開的本地測試帳號和密碼。它們只供開發使用，正式環境會拒絕本地儲存和帳密登入。
-- 持有資料庫或備份憑證的維運人員技術上能讀到清單內容。資料沒有端對端加密，這點已寫在隱私權政策；憑證外洩或未經授權的存取仍請回報。
-- LINE、Discord、Google、Vercel 或 Supabase 本身的漏洞，請回報給該服務。
+- The public local test accounts. The live site refuses local storage and password sign-in.
+- An operator with database or backup credentials can technically read lists. There is no end-to-end encryption, and the privacy policy says so. Do report leaked credentials or access without permission.
+- Problems in LINE, Discord, Google, Vercel or Supabase. Report those to the service.
 
-## 部署時要注意
+## When you deploy
 
-- 不要把本地開發模式開放到網路上。它有公開的測試帳號和固定的開發密鑰。
-- `DATABASE_URL` 只能放在伺服器端。這個連線不受資料表的 RLS 限制。
-- PR 預覽環境不能共用正式資料庫。
+- Never expose local development mode to the internet. It has public test accounts and a fixed secret.
+- Keep `DATABASE_URL` on the server. That connection is not limited by RLS.
+- Preview deployments must not use the production database.
 
-完整步驟見[部署文件](docs/deployment.md)，權限設計見[架構與權限](docs/architecture.md)。
+See [deployment](docs/deployment.md) for the full steps and [architecture](docs/architecture.md) for how permissions work.
