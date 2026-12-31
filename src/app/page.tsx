@@ -7,7 +7,7 @@ export default function HomePage() {
       <div className="ts-center" style={{ marginBottom: '3rem' }}>
         <span
           className="ts-icon is-huge is-list-check-icon"
-          style={{ color: 'var(--ts-primary-500)' }}
+          style={{ color: 'var(--app-primary)' }}
         ></span>
         <h1 className="ts-header is-huge" style={{ marginTop: '1rem' }}>
           BucketTogether
@@ -24,7 +24,7 @@ export default function HomePage() {
             <div className="ts-content is-center-aligned">
               <span
                 className="ts-icon is-big is-users-icon"
-                style={{ color: 'var(--ts-primary-500)' }}
+                style={{ color: 'var(--app-primary)' }}
               ></span>
               <h3 className="ts-header" style={{ marginTop: '0.5rem' }}>
                 共享清單
@@ -38,7 +38,7 @@ export default function HomePage() {
             <div className="ts-content is-center-aligned">
               <span
                 className="ts-icon is-big is-palette-icon"
-                style={{ color: 'var(--ts-primary-500)' }}
+                style={{ color: 'var(--app-primary)' }}
               ></span>
               <h3 className="ts-header" style={{ marginTop: '0.5rem' }}>
                 自訂分類
@@ -52,7 +52,7 @@ export default function HomePage() {
             <div className="ts-content is-center-aligned">
               <span
                 className="ts-icon is-big is-circle-check-icon"
-                style={{ color: 'var(--ts-primary-500)' }}
+                style={{ color: 'var(--app-primary)' }}
               ></span>
               <h3 className="ts-header" style={{ marginTop: '0.5rem' }}>
                 進度追蹤

@@ -36,7 +36,7 @@ export async function POST(request: Request, { params }: RouteParams) {
       priority: priority(body.priority),
       dueDate: optionalString(body.dueDate),
     })
-    return NextResponse.json({ data: item, message: '項目新增成功' }, { status: 201 })
+    return NextResponse.json({ data: item, message: '目標新增成功' }, { status: 201 })
   } catch (error) {
     return apiErrorResponse(error)
   }

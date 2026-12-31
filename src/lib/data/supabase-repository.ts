@@ -544,7 +544,7 @@ export class SupabaseRepository implements DataRepository {
         [
           listId,
           input.categoryId || null,
-          requiredText(input.title, '項目標題', 500),
+          requiredText(input.title, '目標標題', 500),
           input.description?.trim() || null,
           input.dueDate || null,
           input.priority || null,
@@ -585,7 +585,7 @@ export class SupabaseRepository implements DataRepository {
           [
             listId,
             itemId,
-            input.title === undefined ? item.title : requiredText(input.title, '項目標題', 500),
+            input.title === undefined ? item.title : requiredText(input.title, '目標標題', 500),
             input.description === undefined ? item.description : input.description?.trim() || null,
             input.categoryId === undefined ? item.categoryId : input.categoryId || null,
             input.dueDate === undefined ? item.dueDate : input.dueDate || null,
@@ -789,7 +789,19 @@ export class SupabaseRepository implements DataRepository {
       return invite.listId
     }) as Promise<string>
   }
+  async removeExpired(): Promise<void> {
+    await rows(
+      this.db,
+      "DELETE FROM rate_limits WHERE expires_at < clock_timestamp() - interval '1 day'",
+    )
+    await rows(
+      this.db,
+      "DELETE FROM invite_links WHERE expires_at < clock_timestamp() - interval '30 days'",
+    )
+  }
   async consumeRateLimit(key: string, limit: number, windowSeconds: number): Promise<boolean> {
+    // Clear expired rows now and then, so they need no scheduled job.
+    if (Math.random() < 0.01) await this.removeExpired()
     const result = await rows<{ count: number }>(
       this.db,
       `INSERT INTO rate_limits (key, count, expires_at) VALUES ($1, 1, clock_timestamp() + $2 * interval '1 second') ON CONFLICT (key) DO UPDATE SET count = CASE WHEN rate_limits.expires_at <= clock_timestamp() THEN 1 ELSE rate_limits.count + 1 END, expires_at = CASE WHEN rate_limits.expires_at <= clock_timestamp() THEN EXCLUDED.expires_at ELSE rate_limits.expires_at END RETURNING count`,

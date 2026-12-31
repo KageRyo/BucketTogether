@@ -11,6 +11,6 @@ The status filter (「完成狀態」) and the category filter (「目標分類�
 
 Ties are settled by `order` and then by goal ID, so the browser's language does not change the result. If another member deletes the category you are filtering by, the filter goes back to all categories and tells you. Your status filter and order stay.
 
-「顯示 N / 共 M 個項目」 gives the number of matches and the size of the list. The progress at the top always counts the whole list. Filters are applied again after every change and every 15-second refresh, so a goal you tick off disappears from the unfinished view.
+「顯示 N / 共 M 個目標」 gives the number of matches and the size of the list. The progress at the top always counts the whole list. Filters are applied again after every change and every 15-second refresh, so a goal you tick off disappears from the unfinished view.
 
 Filtering does not close the editor or discard unsaved text. If the goal you are editing no longer matches, the page says so, and you can still save or cancel. Conflicts and deletions by other members are handled as usual. Exports always contain the whole saved list.

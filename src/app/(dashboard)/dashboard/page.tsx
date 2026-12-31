@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { getDataRepository } from '@/lib/data'
+import { roleLabels } from '@/lib/lists/labels'
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions)
@@ -51,7 +52,7 @@ export default async function DashboardPage() {
                 <div className="ts-content">
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
                     <h3 className="ts-header">{list.title}</h3>
-                    {!list.isOwner && <span className="ts-badge is-small">{list.memberRole}</span>}
+                    {!list.isOwner && <span className="ts-badge is-small">{roleLabels[list.memberRole]}</span>}
                   </div>
                   <p className="ts-text is-secondary is-small">{list.description || '暫無描述'}</p>
                   <div className="ts-meta is-secondary" style={{ marginTop: '0.5rem' }}>

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import type { PendingInvite } from '@/lib/data'
+import { roleLabels } from '@/lib/lists/labels'
 
 export function InvitesClient({ initialInvites }: { initialInvites: PendingInvite[] }) {
   const [invites, setInvites] = useState(initialInvites)
@@ -45,7 +46,7 @@ export function InvitesClient({ initialInvites }: { initialInvites: PendingInvit
                 <div>
                   <h3 className="ts-header">{invite.list.title}</h3>
                   <p className="ts-text is-secondary is-small">
-                    {invite.inviter?.displayName || '某位使用者'} 邀請你以 {invite.role} 身分加入
+                    {invite.inviter?.displayName || '某位使用者'} 邀請你以「{roleLabels[invite.role]}」加入
                   </p>
                   <span className="ts-text is-secondary is-small">{new Date(invite.invitedAt).toLocaleString('zh-TW')}</span>
                 </div>

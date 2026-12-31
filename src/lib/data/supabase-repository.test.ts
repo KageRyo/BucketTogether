@@ -61,6 +61,24 @@ integration('Supabase PostgreSQL integration (disposable database only)', () => 
       await tx`DROP ROLE ${tx(role)}`
     })
   })
+  it('removes long-expired limits and invites but keeps recent ones', async () => {
+    await db`TRUNCATE users, rate_limits CASCADE`
+    const repo = new SupabaseRepository(db)
+    const { id } = await repo.resolveOAuthUser({
+      provider: 'line',
+      providerAccountId: 'expired',
+      displayName: 'Expired',
+    })
+    const list = await repo.createList(id, { title: 'Expired' })
+    const old = await repo.createInviteLink(id, list.id, 'viewer')
+    const recent = await repo.createInviteLink(id, list.id, 'viewer')
+    await db`UPDATE invite_links SET expires_at = now() - interval '31 days' WHERE id = ${old.id}`
+    await db`UPDATE invite_links SET expires_at = now() - interval '29 days' WHERE id = ${recent.id}`
+    await db`INSERT INTO rate_limits VALUES ('old', 1, now() - interval '2 days'), ('new', 1, now())`
+    await repo.removeExpired()
+    expect((await db`SELECT id FROM invite_links`).map((r) => r.id)).toEqual([recent.id])
+    expect((await db`SELECT key FROM rate_limits`).map((r) => r.key)).toEqual(['new'])
+  })
   it('rolls back list and owner creation if a category is invalid', async () => {
     const repo = new SupabaseRepository(db)
     const user = await repo.resolveOAuthUser({

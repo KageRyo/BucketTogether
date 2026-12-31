@@ -12,6 +12,7 @@ import { ListExport } from './list-export'
 import { ItemViewControls } from './item-view-controls'
 import { DEFAULT_ITEM_VIEW, selectItems, type ItemView } from '@/lib/lists/item-view'
 import { InviteLinks } from '@/components/invites/invite-links'
+import { priorityLabels, roleLabels } from '@/lib/lists/labels'
 
 export function ListDetailClient({ initialList }: { initialList: ListDetails }) {
   const router = useRouter()
@@ -152,7 +153,7 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
   }
 
   const deleteItem = (itemId: string) => {
-    if (!window.confirm('確定要刪除這個項目嗎？')) return
+    if (!window.confirm('確定要刪除這個目標嗎？')) return
     void run(async () => {
       await apiRequest(`/api/lists/${list.id}/items/${itemId}`, { method: 'DELETE' })
       await refresh()
@@ -186,7 +187,7 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
     })
 
   const deleteList = () => {
-    if (!window.confirm('這會刪除清單及所有項目，確定繼續？')) return
+    if (!window.confirm('這會刪除清單及所有目標，確定繼續？')) return
     void run(async () => {
       await apiRequest(`/api/lists/${list.id}`, { method: 'DELETE' })
       router.push('/lists')
@@ -221,7 +222,7 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
   }
 
   const deleteCategory = (categoryId: string) => {
-    if (!window.confirm('刪除分類後，原有項目會變成未分類。確定刪除？')) return
+    if (!window.confirm('刪除分類後，原有目標會變成未分類。確定刪除？')) return
     void run(async () => {
       await apiRequest(`/api/lists/${list.id}/categories/${categoryId}`, { method: 'DELETE' })
       await refresh()
@@ -278,7 +279,7 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
         }}
       >
         <div>
-          <div className="ts-text is-secondary is-small">角色：{list.currentUserRole}</div>
+          <div className="ts-text is-secondary is-small">角色：{roleLabels[list.currentUserRole]}</div>
           <h1 className="ts-header is-large">{list.title}</h1>
           <p className="ts-text is-secondary">{list.description || '暫無描述'}</p>
         </div>
@@ -379,7 +380,7 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
               disabled={busy}
               style={{ marginTop: '1rem' }}
             >
-              <span className="ts-icon is-plus-icon"></span>新增項目
+              <span className="ts-icon is-plus-icon"></span>新增目標
             </button>
           </div>
         </form>
@@ -387,7 +388,7 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
 
       <div className="ts-box" style={{ marginBottom: '1.5rem' }}>
         <div className="ts-content">
-          <h3 className="ts-header">目標項目</h3>
+          <h3 className="ts-header">目標</h3>
           <ItemViewControls
             view={effectiveItemView}
             categories={list.categories}
@@ -402,7 +403,7 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
             </p>
           ) : visibleItems.length === 0 ? (
             <p className="ts-text is-secondary" style={{ marginTop: '1rem' }}>
-              沒有符合目前篩選條件的目標，可清除篩選查看其他項目。
+              沒有符合目前篩選條件的目標，可清除篩選查看其他目標。
             </p>
           ) : (
             <div className="ts-wrap is-vertical" style={{ gap: '0.75rem', marginTop: '1rem' }}>
@@ -446,7 +447,7 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
                               {category.name}
                             </span>
                           )}
-                          {item.priority && <span className="item">優先級：{item.priority}</span>}
+                          {item.priority && <span className="item">優先級：{priorityLabels[item.priority]}</span>}
                           {item.dueDate && <span className="item">期限：{item.dueDate}</span>}
                         </div>
                       </div>
@@ -566,7 +567,7 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
                         <span className="ts-badge is-warning">待接受</span>
                       )}
                       {member.role === 'owner' ? (
-                        <span className="ts-badge">owner</span>
+                        <span className="ts-badge">{roleLabels.owner}</span>
                       ) : (
                         <>
                           <div className="ts-select is-small">
@@ -579,8 +580,8 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
                                 )
                               }
                             >
-                              <option value="editor">editor</option>
-                              <option value="viewer">viewer</option>
+                              <option value="editor">{roleLabels.editor}</option>
+                              <option value="viewer">{roleLabels.viewer}</option>
                             </select>
                           </div>
                           <button

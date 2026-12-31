@@ -32,7 +32,7 @@ export function ItemViewControls({ view, categories, categoryRemoved, visibleCou
           </select>
         </label>
         <label>
-          項目排序
+          目標排序
           <select className="app-field" value={view.sort} onChange={(e) => onChange({ ...view, sort: e.target.value as ItemView['sort'] })}>
             <option value="default">預設順序</option>
             <option value="dueDate">期限由近到遠</option>
@@ -42,7 +42,7 @@ export function ItemViewControls({ view, categories, categoryRemoved, visibleCou
         </label>
       </div>
       <div className="app-actions" style={{ justifyContent: 'space-between', marginTop: '0.75rem' }}>
-        <p role="status" className="ts-text is-secondary is-small">顯示 {visibleCount} / 共 {totalCount} 個項目</p>
+        <p role="status" className="ts-text is-secondary is-small">顯示 {visibleCount} / 共 {totalCount} 個目標</p>
         <button type="button" className="ts-button is-small is-outlined" disabled={!active} onClick={() => onChange({ ...DEFAULT_ITEM_VIEW })}>清除篩選與排序</button>
       </div>
       {categoryRemoved && <p role="status">原分類已移除，已顯示所有分類。</p>}

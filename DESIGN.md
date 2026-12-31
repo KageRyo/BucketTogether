@@ -9,14 +9,14 @@ The base is [Tocas UI](https://tocas-ui.com/) 5.0.2, loaded from a CDN in `src/a
 | Use | Value | Variable |
 | --- | --- | --- |
 | Primary: main buttons, brand name, editor frame | `#147d43` | `--app-primary` |
-| Primary on hover | `#106537` | none yet |
+| Primary on hover | `#106537` | `--app-primary-hover` |
 | Page background | `#f8f9fa` | `--app-bg` |
 | Text | `#183327` | `--app-text` |
 | Dividers | `#d8e2dc` | `--app-border` |
-| Input border | `#9dad9f` | none yet |
-| Keyboard focus | `#2968b2` | none yet |
+| Input border | `#7a8c7d` | `--app-field-border` |
+| Keyboard focus | `#2968b2` | `--app-focus` |
 
-- White on the primary colour has a contrast of 5.19:1, and text on the page background has 12.92:1. Both meet WCAG AA.
+- White on the primary colour has a contrast of 5.19:1, and text on the page background has 12.92:1. Both meet WCAG AA. The input border has 3.57:1 with white, above the 3:1 that WCAG asks for on controls.
 - The focus ring is blue so that it stands out from the green buttons. Do not remove the `:focus-visible` outline.
 - LINE, Discord and Google buttons use each platform's colour. Use those colours only for signing in and linking.
 - There is only a light theme.
@@ -66,10 +66,4 @@ Headings and small text use Tocas's `ts-header`, `is-small`, `is-large` and `is-
 
 ## Known gaps
 
-Do not copy these:
-
-- Icons on the home page use `--ts-primary-500`, which is Tocas blue instead of the brand green.
-- `src/` has 98 uses of `style=`, mostly spacing and alignment. They can become classes over time.
-- Nothing uses `Button` and `Card` in `src/components/ui`; pages write `ts-button` directly. Until someone decides to adopt or delete them, follow the existing pages.
-- The input border has a contrast of 2.36:1 with white, below the 3:1 that WCAG asks for on controls.
-- Primary buttons still have Tocas's dark border, which does not match the primary colour.
+`src/` has 97 uses of `style=`, mostly spacing and alignment. Do not copy them. They can become classes over time.

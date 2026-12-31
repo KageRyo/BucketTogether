@@ -1,8 +1,11 @@
 :root {
   --app-bg: #f8f9fa;
   --app-primary: #147d43;
+  --app-primary-hover: #106537;
   --app-border: #d8e2dc;
   --app-text: #183327;
+  --app-field-border: #7a8c7d;
+  --app-focus: #2968b2;
 }
 * {
   box-sizing: border-box;
@@ -16,10 +19,12 @@ body {
 }
 .ts-button.is-primary {
   background: var(--app-primary);
+  border-color: var(--app-primary);
   color: white;
 }
 .ts-button.is-primary:hover {
-  background: #106537;
+  background: var(--app-primary-hover);
+  border-color: var(--app-primary-hover);
 }
 .ts-button.is-line {
   background: #06c755;
@@ -99,7 +104,7 @@ body {
   width: 100%;
   min-width: 0;
   margin-top: 0.4rem;
-  border: 1px solid #9dad9f;
+  border: 1px solid var(--app-field-border);
   border-radius: 0.35rem;
   background: white;
   color: var(--app-text);
@@ -208,7 +213,7 @@ a {
   cursor: pointer;
 }
 :focus-visible {
-  outline: 3px solid #2968b2;
+  outline: 3px solid var(--app-focus);
   outline-offset: 3px;
 }
 p {
