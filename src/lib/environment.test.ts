@@ -15,7 +15,25 @@ const configured = {
   NEXT_PUBLIC_DATA_REGION: 'Singapore',
   NEXT_PUBLIC_BACKUP_RETENTION_DAYS: '7',
 }
+const world = {
+  LITTLE_WORLD_URL: 'https://world.example.com',
+  LITTLE_WORLD_SUPABASE_URL: 'https://db.example.com',
+  LITTLE_WORLD_SUPABASE_KEY: 'public-key',
+}
+const noSignIn = Object.fromEntries(
+  Object.entries(configured).filter(([key]) => !/^(LINE|DISCORD|GOOGLE)_/.test(key)),
+)
 describe('production configuration', () => {
+  it('opens with one complete sign-in method, but not with none or a partial one', () => {
+    expect(productionEnvironmentErrors({ ...noSignIn, ...world })).toEqual([])
+    expect(productionEnvironmentErrors(noSignIn)).toHaveLength(1)
+    expect(
+      productionEnvironmentErrors({ ...noSignIn, ...world, GOOGLE_CLIENT_ID: 'google' }),
+    ).toEqual(['GOOGLE_CLIENT_SECRET is required'])
+    expect(
+      productionEnvironmentErrors({ ...noSignIn, ...world, LITTLE_WORLD_URL: 'http://a.test' }),
+    ).toHaveLength(1)
+  })
   it('accepts complete configuration and rejects unsafe storage, secrets and origins', () => {
     expect(productionEnvironmentErrors(configured)).toEqual([])
     for (const overrides of [

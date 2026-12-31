@@ -6,7 +6,7 @@
 
 建立獨立的測試與正式 Supabase 專案，選定地區並核對目前的費用、連線額度、備份能力及保留天數。使用支援 IPv4 的 transaction pooler connection string 作為伺服器 `DATABASE_URL`（通常 port 6543，帳號含 project reference）。密碼中的特殊字元必須 URL encode。
 
-保留 TLS 憑證驗證；若服務商要求額外 CA，透過 `NODE_EXTRA_CA_CERTS` 提供受信任 CA，不能關閉驗證。遷移使用者需有建立表格及啟用 RLS 的權限。伺服器連線需能存取這些 RLS 保護的表（Supabase 管理連線可繞過 RLS），絕不提供給瀏覽器。
+保留 TLS 憑證驗證；Supabase 用自己的憑證機構，把資料庫設定頁下載的 CA 憑證內容填進 `DATABASE_CA`，不能關閉驗證。遷移使用者需有建立表格及啟用 RLS 的權限。伺服器連線需能存取這些 RLS 保護的表（Supabase 管理連線可繞過 RLS），絕不提供給瀏覽器。
 
 從乾淨資料庫套用版本化遷移：
 
@@ -34,10 +34,16 @@ Vercel 連接儲存庫，使用 Node.js 22、`npm ci` 及 `npm run build`。啟�
 
 - `DATA_BACKEND=supabase`、`DATABASE_URL`。
 - `NEXTAUTH_URL=https://YOUR_DOMAIN`、`NEXTAUTH_SECRET`（至少 32 字元的獨立隨機密鑰）。
-- `.env.example` 的 LINE、Discord、Google 共六個憑證變數。
+- 至少一種登入方式，每一種的變數要填齊：LINE、Discord、Google 各兩個，或 Our Little World 的三個 `LITTLE_WORLD_*`。
 - `NEXT_PUBLIC_CONTACT_EMAIL`、`NEXT_PUBLIC_DATA_REGION`、`NEXT_PUBLIC_BACKUP_RETENTION_DAYS`，須與真實聯絡方式、地區及保留政策一致；這些值公開且須在 build 時提供。
 
 在正確環境執行 `npm run config:check`。缺少憑證、使用 HTTP、弱密鑰、local 儲存或停用 TLS 都不能開放服務。Credentials 在 production 完全停用；管理員使用 OAuth 登入後由營運者在資料庫授予 admin，禁止自動以 Email 提升角色。admin 不會取得任何清單的存取權。持有資料庫或備份憑證的人技術上能讀到清單內容，平常不得查看，僅在處理特定問題時查閱必要範圍。
+
+### 用 Our Little World 登入
+
+小屋（`LITTLE_WORLD_URL`）把已登入成員的權杖送到 `/api/world`。伺服器用小屋的公開金鑰向它的 Supabase 確認身分和所屬的小屋，確認後不保存權杖。同一間小屋的兩個人共用一份清單，第一次使用時自動建立。
+
+`/api/world` 只接受 `LITTLE_WORLD_URL` 這個來源。兩個網站要在同一個主網域下，登入 Cookie 才會生效。`LITTLE_WORLD_SUPABASE_KEY` 只能填公開的 publishable key。
 
 ## 3. 驗證與開放
 

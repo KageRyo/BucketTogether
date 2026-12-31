@@ -8,9 +8,12 @@ const names: Record<string, string> = { line: 'LINE', discord: 'Discord', google
 export function LoginClient({
   callbackUrl,
   initialError,
+  worldUrl,
 }: {
   callbackUrl: string
   initialError: boolean
+  /** Our Little World, when its members may sign in here. */
+  worldUrl?: string
 }) {
   const router = useRouter()
   const [providers, setProviders] = useState<Record<string, ClientSafeProvider>>({})
@@ -66,6 +69,11 @@ export function LoginClient({
       <div className="ts-box" style={{ maxWidth: 440, margin: '2rem auto' }}>
         <div className="ts-content app-stack">
           {error && <p role="alert">{error}</p>}
+          {worldUrl && (
+            <a className="ts-button is-fluid" href={`${worldUrl}/#lists`}>
+              使用小屋帳號登入
+            </a>
+          )}
           {!ready && <p>載入登入方式中…</p>}
           {Object.keys(names)
             .filter((id) => providers[id])
@@ -80,7 +88,7 @@ export function LoginClient({
                 使用 {names[id]} 登入
               </button>
             ))}
-          {ready && !Object.keys(providers).length && <p>登入暫時無法使用，請稍後重試。</p>}
+          {ready && !worldUrl && !Object.keys(providers).length && <p>登入暫時無法使用，請稍後重試。</p>}
           {providers.credentials && (
             <form onSubmit={credentialsLogin} className="app-stack">
               <h2 className="ts-header">本地測試登入</h2>

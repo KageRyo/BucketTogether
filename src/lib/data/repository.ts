@@ -37,6 +37,8 @@ export interface DataRepository {
   getUserById(userId: string): Promise<AppUser | null>
   listLists(userId: string): Promise<ListSummary[]>
   createList(userId: string, input: CreateListInput): Promise<ListDetails>
+  /** The list a pair from Our Little World shares; made on first use, and both can edit it. */
+  openWorldList(userId: string, worldId: string): Promise<string>
   getList(userId: string, listId: string): Promise<ListDetails>
   updateList(userId: string, listId: string, input: UpdateListInput): Promise<ListDetails>
   transferOwnership(
@@ -88,3 +90,4 @@ export interface DataRepository {
 
 export const ITEM_PRIORITIES: ItemPriority[] = ['low', 'medium', 'high']
 export const INVITABLE_ROLES: Array<Exclude<MemberRole, 'owner'>> = ['editor', 'viewer']
+export const WORLD_LIST_TITLE = '我們的清單'

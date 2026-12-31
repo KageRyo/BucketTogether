@@ -9,7 +9,12 @@ if (process.env.NODE_ENV === 'production' && process.env.DATABASE_SSL === 'disab
 const sql = postgres(process.env.DATABASE_URL, {
   max: 1,
   prepare: false,
-  ssl: process.env.DATABASE_SSL === 'disable' ? false : 'verify-full',
+  ssl:
+    process.env.DATABASE_SSL === 'disable'
+      ? false
+      : process.env.DATABASE_CA
+        ? { ca: process.env.DATABASE_CA }
+        : 'verify-full',
 })
 try {
   await sql.begin(async (tx) => {

@@ -32,7 +32,7 @@ export function validateItem(input: CreateItemInput | UpdateItemInput) {
     throw new DataError('VALIDATION_ERROR', '描述不得超過 10000 字')
 }
 export function validateProfile(profile: OAuthProfile) {
-  if (!['line', 'discord', 'google'].includes(profile.provider))
+  if (!['line', 'discord', 'google', 'world'].includes(profile.provider))
     throw new DataError('VALIDATION_ERROR', '不支援的登入方式')
   requiredText(profile.providerAccountId, '登入識別碼', 255)
   requiredText(profile.displayName, '顯示名稱', 255)

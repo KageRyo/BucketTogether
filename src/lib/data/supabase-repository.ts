@@ -11,7 +11,7 @@ import {
   validateProfile,
   validateRole,
 } from './validation'
-import type { DataRepository } from './repository'
+import { WORLD_LIST_TITLE, type DataRepository } from './repository'
 import type {
   AppUser,
   BucketList,
@@ -339,6 +339,44 @@ export class SupabaseRepository implements DataRepository {
       }
       return this.details(tx, userId, list.id)
     }) as Promise<ListDetails>
+  }
+  async openWorldList(userId: string, worldId: string): Promise<string> {
+    const find = async (db: DB) =>
+      (
+        await rows<{ listId: string; joined: boolean }>(
+          db,
+          `SELECT w.list_id, EXISTS (SELECT 1 FROM list_members m WHERE m.list_id = w.list_id AND m.user_id = $2 AND m.status = 'accepted') AS joined FROM world_lists w WHERE w.world_id = $1`,
+          [worldId, userId],
+        )
+      )[0]
+    const known = await find(this.db)
+    if (known?.joined) return known.listId
+    return this.db.begin(async (tx) => {
+      // Both may open it for the first time at once; only one list may come out of that.
+      await rows(tx, 'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`world:${worldId}`])
+      await this.user(tx, userId)
+      const found = await find(tx)
+      if (found) {
+        await rows(
+          tx,
+          `INSERT INTO list_members (list_id, user_id, role, status, joined_at) VALUES ($1, $2, 'editor', 'accepted', now()) ON CONFLICT (list_id, user_id) DO UPDATE SET status = 'accepted', joined_at = coalesce(list_members.joined_at, now())`,
+          [found.listId, userId],
+        )
+        return found.listId
+      }
+      const [{ id }] = await rows<{ id: string }>(
+        tx,
+        'INSERT INTO lists (owner_id, title) VALUES ($1, $2) RETURNING id',
+        [userId, WORLD_LIST_TITLE],
+      )
+      await rows(
+        tx,
+        "INSERT INTO list_members (list_id, user_id, role, joined_at) VALUES ($1, $2, 'owner', now())",
+        [id, userId],
+      )
+      await rows(tx, 'INSERT INTO world_lists (world_id, list_id) VALUES ($1, $2)', [worldId, id])
+      return id
+    }) as Promise<string>
   }
   async getList(userId: string, listId: string): Promise<ListDetails> {
     // A repeatable snapshot keeps items, roles and member views consistent.

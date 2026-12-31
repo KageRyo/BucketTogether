@@ -4,8 +4,7 @@ import { authOptions } from '@/lib/auth'
 import { assertSameOrigin, enforceRateLimit } from './security'
 import { getDataRepository } from '@/lib/data'
 import { DataError } from '@/lib/data'
-
-class UnauthorizedError extends Error {}
+import { UnauthorizedError } from './errors'
 
 export async function requireApiUserId(request?: Request): Promise<string> {
   const session = await getServerSession(authOptions)

@@ -24,15 +24,20 @@ export function productionEnvironmentErrors(env = process.env) {
   } catch {
     errors.push('NEXTAUTH_URL is required and must be a valid HTTPS URL')
   }
-  for (const key of [
-    'LINE_CHANNEL_ID',
-    'LINE_CHANNEL_SECRET',
-    'DISCORD_CLIENT_ID',
-    'DISCORD_CLIENT_SECRET',
-    'GOOGLE_CLIENT_ID',
-    'GOOGLE_CLIENT_SECRET',
-  ])
-    if (!env[key]) errors.push(`${key} is required`)
+  // Open with any sign-in that is fully set up. A half-filled one is a mistake.
+  const signIns = [
+    ['LINE_CHANNEL_ID', 'LINE_CHANNEL_SECRET'],
+    ['DISCORD_CLIENT_ID', 'DISCORD_CLIENT_SECRET'],
+    ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'],
+    ['LITTLE_WORLD_URL', 'LITTLE_WORLD_SUPABASE_URL', 'LITTLE_WORLD_SUPABASE_KEY'],
+  ]
+  for (const keys of signIns)
+    if (keys.some((key) => env[key]))
+      for (const key of keys) if (!env[key]) errors.push(`${key} is required`)
+  if (!signIns.some((keys) => keys.every((key) => env[key])))
+    errors.push('At least one sign-in method must be configured')
+  for (const key of ['LITTLE_WORLD_URL', 'LITTLE_WORLD_SUPABASE_URL'])
+    if (env[key] && !/^https:\/\/[^\s/]+/.test(env[key])) errors.push(`${key} must use HTTPS`)
   if (
     !env.NEXT_PUBLIC_CONTACT_EMAIL ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.NEXT_PUBLIC_CONTACT_EMAIL)

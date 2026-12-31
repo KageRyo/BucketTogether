@@ -18,6 +18,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <Link href="/lists/new">建立清單</Link>
           <Link href="/invites">邀請通知</Link>
           <Link href="/settings">設定</Link>
+          {session.user.authProvider === 'world' && process.env.LITTLE_WORLD_URL && (
+            <a href={process.env.LITTLE_WORLD_URL}>回小屋</a>
+          )}
           <Link href="/api/auth/signout">登出</Link>
         </nav>
         <div className="app-profile">

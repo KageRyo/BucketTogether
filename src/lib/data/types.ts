@@ -1,6 +1,8 @@
 export type AppRole = 'admin' | 'user'
 export type OAuthProvider = 'line' | 'discord' | 'google'
-export type AuthProvider = 'credentials' | OAuthProvider | 'multiple'
+/** 'world' is Our Little World, which hands over its own signed-in members. */
+export type IdentityProvider = OAuthProvider | 'world'
+export type AuthProvider = 'credentials' | IdentityProvider | 'multiple'
 export type MemberRole = 'owner' | 'editor' | 'viewer'
 export type MembershipStatus = 'pending' | 'accepted'
 export type ItemPriority = 'low' | 'medium' | 'high'
@@ -79,6 +81,8 @@ export interface LocalData {
   memberships: ListMembership[]
   categories: ListCategory[]
   items: ListItem[]
+  /** List shared by each pair from Our Little World, by world id. */
+  worldLists?: Record<string, string>
 }
 
 export interface ListSummary extends BucketList {
@@ -147,7 +151,7 @@ export interface UpdateItemInput {
 }
 
 export interface OAuthProfile {
-  provider: OAuthProvider
+  provider: IdentityProvider
   providerAccountId: string
   displayName: string
   pictureUrl?: string | null
@@ -156,7 +160,7 @@ export interface OAuthProfile {
 
 export interface OAuthIdentity {
   userId: string
-  provider: OAuthProvider
+  provider: IdentityProvider
   providerAccountId: string
   createdAt: string
 }

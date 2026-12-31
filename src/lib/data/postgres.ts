@@ -11,7 +11,10 @@ export function createDatabase(url = process.env.DATABASE_URL) {
     ssl:
       process.env.DATABASE_SSL === 'disable' && process.env.NODE_ENV !== 'production'
         ? false
-        : 'verify-full',
+        : // Supabase signs with its own authority. The host name is still checked.
+          process.env.DATABASE_CA
+          ? { ca: process.env.DATABASE_CA }
+          : 'verify-full',
     types: {
       date: {
         to: 1082,

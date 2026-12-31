@@ -21,7 +21,7 @@ import type {
 } from './types'
 import { DataError } from './errors'
 import { hashPassword, verifyPassword } from './password'
-import type { DataRepository } from './repository'
+import { WORLD_LIST_TITLE, type DataRepository } from './repository'
 import type {
   AppUser,
   BucketList,
@@ -637,6 +637,48 @@ export class LocalFileRepository implements DataRepository {
       })
 
       return this.details(data, userId, list)
+    }, true)
+  }
+
+  async openWorldList(userId: string, worldId: string): Promise<string> {
+    return this.withData((data) => {
+      this.user(data, userId)
+      const worlds = (data.worldLists ??= {})
+      const createdAt = now()
+      let list = data.lists.find((l) => l.id === worlds[worldId])
+      const role = list ? 'editor' : 'owner'
+      if (!list) {
+        list = {
+          id: randomUUID(),
+          title: WORLD_LIST_TITLE,
+          description: null,
+          coverImage: null,
+          ownerId: userId,
+          version: 1,
+          isPublic: false,
+          createdAt,
+          updatedAt: createdAt,
+        }
+        data.lists.push(list)
+        worlds[worldId] = list.id
+      }
+      const listId = list.id
+      const member = data.memberships.find((m) => m.listId === listId && m.userId === userId)
+      if (member) {
+        member.status = 'accepted'
+        member.joinedAt ??= createdAt
+      } else
+        data.memberships.push({
+          id: randomUUID(),
+          listId,
+          userId,
+          role,
+          status: 'accepted',
+          invitedBy: null,
+          invitedAt: createdAt,
+          joinedAt: createdAt,
+        })
+      return listId
     }, true)
   }
 
