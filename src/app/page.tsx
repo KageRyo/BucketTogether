@@ -26,7 +26,7 @@ export default function HomePage() {
                 className="ts-icon is-big is-users-icon"
                 style={{ color: 'var(--app-primary)' }}
               ></span>
-              <h3 className="ts-header" style={{ marginTop: '0.5rem' }}>
+              <h3 className="ts-header is-center-aligned" style={{ marginTop: '0.5rem' }}>
                 共享清單
               </h3>
               <p className="ts-text is-secondary">邀請另一半或朋友一起編輯</p>
@@ -40,7 +40,7 @@ export default function HomePage() {
                 className="ts-icon is-big is-palette-icon"
                 style={{ color: 'var(--app-primary)' }}
               ></span>
-              <h3 className="ts-header" style={{ marginTop: '0.5rem' }}>
+              <h3 className="ts-header is-center-aligned" style={{ marginTop: '0.5rem' }}>
                 自訂分類
               </h3>
               <p className="ts-text is-secondary">分類的名稱和顏色自己訂</p>
@@ -54,7 +54,7 @@ export default function HomePage() {
                 className="ts-icon is-big is-circle-check-icon"
                 style={{ color: 'var(--app-primary)' }}
               ></span>
-              <h3 className="ts-header" style={{ marginTop: '0.5rem' }}>
+              <h3 className="ts-header is-center-aligned" style={{ marginTop: '0.5rem' }}>
                 進度追蹤
               </h3>
               <p className="ts-text is-secondary">隨時看得到完成了幾個</p>
@@ -65,7 +65,7 @@ export default function HomePage() {
 
       {/* CTA Button */}
       <div className="ts-center">
-        <Link href="/login" className="ts-button is-large is-start-icon">
+        <Link href="/login" className="ts-button is-primary is-large is-start-icon">
           <span className="ts-icon is-users-icon"></span>
           登入，開始列清單
         </Link>
