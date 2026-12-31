@@ -7,7 +7,7 @@ on:
     inputs:
       max_age_hours:
         description: Oldest backup to accept, in hours (0 tests the alert)
-        default: '26'
+        default: '20'
 permissions: {}
 jobs:
   watch:
@@ -18,7 +18,7 @@ jobs:
         env:
           BUCKET: ${{ vars.BACKUP_BUCKET_AT }}
           WORLD: ${{ vars.BACKUP_WORLD_AT }}
-          HOURS: ${{ inputs.max_age_hours || '26' }}
+          HOURS: ${{ inputs.max_age_hours || '20' }}
         run: |
           late=0
           check() {
