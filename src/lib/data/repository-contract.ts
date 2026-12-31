@@ -53,6 +53,37 @@ export function repositoryContract(
       ).toBe(owner)
       expect((await repository.getUserById(owner))?.displayName).toBe('Updated')
     })
+    it('gives a pair one shared list, even when both open it at once', async () => {
+      const world = '30000000-0000-4000-8000-000000000001'
+      const [mine, theirs] = await Promise.all([
+        repository.openWorldList(owner, world),
+        repository.openWorldList(friend, world),
+      ])
+      expect(theirs).toBe(mine)
+      expect(await repository.openWorldList(friend, world)).toBe(mine)
+      const item = await repository.createItem(friend, mine, { title: '一起看海' })
+      const list = await repository.getList(owner, mine)
+      expect(list.items.map((i) => i.id)).toEqual([item.id])
+      expect(list.members).toHaveLength(2)
+      const stranger = (
+        await repository.resolveOAuthUser({
+          provider: 'world',
+          providerAccountId: 'stranger',
+          displayName: 'Stranger',
+        })
+      ).id
+      const other = await repository.openWorldList(stranger, world.replace(/1$/, '2'))
+      expect(other).not.toBe(mine)
+      await expect(repository.getList(stranger, mine)).rejects.toThrow()
+    })
+    it('makes a new shared list after the old one is deleted', async () => {
+      const world = '30000000-0000-4000-8000-000000000003'
+      const first = await repository.openWorldList(owner, world)
+      await repository.deleteList(owner, first)
+      const second = await repository.openWorldList(friend, world)
+      expect(second).not.toBe(first)
+      expect((await repository.getList(friend, second)).currentUserRole).toBe('owner')
+    })
     it('links only explicitly and refuses an identity owned by another account', async () => {
       await repository.resolveOAuthUser(
         { provider: 'line', providerAccountId: 'linked', displayName: 'LINE' },

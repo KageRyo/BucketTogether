@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import postgres from 'postgres'
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { templateCategories } from '../lists/templates'
 import { SupabaseRepository } from './supabase-repository'
 import { repositoryContract } from './repository-contract'
@@ -23,7 +23,8 @@ integration('Supabase PostgreSQL integration (disposable database only)', () => 
     const [{ exists }] =
       await db`SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'users')`
     if (!exists)
-      await db.unsafe(await readFile('supabase/migrations/202610180001_public_beta.sql', 'utf8'))
+      for (const name of (await readdir('supabase/migrations')).sort())
+        await db.unsafe(await readFile(`supabase/migrations/${name}`, 'utf8'))
   })
   afterAll(async () => {
     await db.end()

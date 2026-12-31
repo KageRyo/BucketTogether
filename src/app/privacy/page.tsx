@@ -18,6 +18,11 @@ export default function PrivacyPage() {
               存取／更新權杖。
             </p>
             <p>
+              從 Our Little World
+              登入時，我們向它確認你的帳號識別碼、顯示名稱及所屬的小屋，讓同一間小屋的兩個人共用一份清單。我們不會取得你的密碼或
+              Email，也不儲存它的登入權杖。
+            </p>
+            <p>
               我們也儲存你建立的清單、分類、目標、完成紀錄、成員關係及邀請紀錄。本地測試模式另有使用
               scrypt 雜湊的測試帳號密碼；公開服務不提供帳密登入。
             </p>
@@ -77,7 +82,7 @@ export default function PrivacyPage() {
               token 會暫存在目前分頁的 sessionStorage，讓登入後能接續接受邀請，接受或刪帳後移除。
             </p>
           </section>
-          <p className="ts-text is-secondary is-small">最後更新：2026 年 12 月 26 日</p>
+          <p className="ts-text is-secondary is-small">最後更新：2026 年 12 月 31 日</p>
         </div>
       </div>
     </main>

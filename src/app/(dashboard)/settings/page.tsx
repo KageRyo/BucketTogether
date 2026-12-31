@@ -2,11 +2,11 @@
 import { useEffect, useState } from 'react'
 import { getProviders, signIn, signOut, useSession } from 'next-auth/react'
 import { apiRequest } from '@/lib/http/client'
-import type { OAuthProvider } from '@/lib/data'
+import type { IdentityProvider } from '@/lib/data'
 const names: Record<string, string> = { line: 'LINE', discord: 'Discord', google: 'Google' }
 export default function SettingsPage() {
   const { data: session } = useSession()
-  const [identities, setIdentities] = useState<{ provider: OAuthProvider }[]>([])
+  const [identities, setIdentities] = useState<{ provider: IdentityProvider }[]>([])
   const [providers, setProviders] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -14,7 +14,7 @@ export default function SettingsPage() {
   const [ready, setReady] = useState(false)
   useEffect(() => {
     const hasLinkError = new URLSearchParams(window.location.search).has('error')
-    Promise.all([apiRequest<{ provider: OAuthProvider }[]>('/api/account'), getProviders()])
+    Promise.all([apiRequest<{ provider: IdentityProvider }[]>('/api/account'), getProviders()])
       .then(([accounts, available]) => {
         if (hasLinkError) setError('綁定未完成，請重新操作。')
         setIdentities(accounts)
@@ -82,7 +82,14 @@ export default function SettingsPage() {
                   )}
                 </div>
               ))}
-              {!providers.length && <p>目前使用本地測試帳號。</p>}
+              {identities.some((i) => i.provider === 'world') ? (
+                <div className="app-actions">
+                  <span>Our Little World</span>
+                  <span>已綁定</span>
+                </div>
+              ) : (
+                !providers.length && <p>目前使用本地測試帳號。</p>
+              )}
             </div>
           )}
         </div>

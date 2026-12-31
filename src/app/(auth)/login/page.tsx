@@ -12,6 +12,7 @@ export default async function LoginPage({
         typeof query.callbackUrl === 'string' ? query.callbackUrl : null,
       )}
       initialError={Boolean(query.error)}
+      worldUrl={process.env.LITTLE_WORLD_URL}
     />
   )
 }

@@ -9,8 +9,7 @@ export default function TermsPage() {
           <section>
             <h2>服務內容</h2>
             <p>
-              BucketTogether 公開測試版提供私人共享目標清單。使用者可透過 LINE、Discord 或 Google
-              登入，建立清單並邀請親友共同編輯。測試期間功能可能調整，也可能暫停服務。
+              BucketTogether 公開測試版提供私人共享目標清單。使用者可透過登入頁提供的方式登入，建立清單並邀請親友共同編輯。測試期間功能可能調整，也可能暫停服務。
             </p>
           </section>
           <section>
@@ -38,7 +37,7 @@ export default function TermsPage() {
               <Link href="/privacy">隱私權政策</Link>。
             </p>
           </section>
-          <p className="ts-text is-secondary is-small">最後更新：2026 年 10 月 18 日</p>
+          <p className="ts-text is-secondary is-small">最後更新：2026 年 12 月 31 日</p>
         </div>
       </div>
     </main>
