@@ -109,7 +109,7 @@ Keep a private record of accounts deleted within the retention period. After res
 
 ## 6. Maintenance
 
-`.github/workflows/watch.yml` runs every day at about 15:17 in Taiwan. It fails when a backup of this site or of Our Little World is more than 26 hours old, or when either site does not answer. GitHub then sends an e-mail to the person who last changed the schedule, if their notification settings allow it. Because the check runs at GitHub, it also notices when the backup computer is off.
+`.github/workflows/watch.yml` runs every day at about 15:17 in Taiwan. It fails when a backup of this site or of Our Little World is more than 20 hours old, or when either site does not answer. GitHub then sends an e-mail to the person who last changed the schedule, if their notification settings allow it. Because the check runs at GitHub, it also notices when the backup computer is off.
 
 To test the alert, run the workflow by hand with `max_age_hours` set to 0. GitHub turns off scheduled workflows after 60 days without activity in the repository; turn it on again in the Actions tab.
 
