@@ -6,7 +6,7 @@
 
 建立獨立的測試與正式 Supabase 專案，選定地區並核對目前的費用、連線額度、備份能力及保留天數。使用支援 IPv4 的 transaction pooler connection string 作為伺服器 `DATABASE_URL`（通常 port 6543，帳號含 project reference）。密碼中的特殊字元必須 URL encode。
 
-保留 TLS 憑證驗證；若服務商要求額外 CA，透過 `NODE_EXTRA_CA_CERTS` 提供受信任 CA，不能關閉驗證。遷移使用者需有建立表格及啟用 RLS 的權限。伺服器連線需能存取這些 RLS 保護的表（Supabase 管理連線可繞過 RLS），絕不提供給瀏覽器。
+保留 TLS 憑證驗證；Supabase 用自己的憑證機構，把資料庫設定頁下載的 CA 憑證內容填進 `DATABASE_CA`，不能關閉驗證。遷移使用者需有建立表格及啟用 RLS 的權限。伺服器連線需能存取這些 RLS 保護的表（Supabase 管理連線可繞過 RLS），絕不提供給瀏覽器。
 
 從乾淨資料庫套用版本化遷移：
 
