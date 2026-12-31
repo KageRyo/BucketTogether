@@ -40,7 +40,7 @@ export function ListExport({ listId }: { listId: string }) {
       <div className="ts-content">
         <h2 className="ts-header">匯出清單</h2>
         <p className="ts-text is-secondary is-small">
-          下載已儲存的完整清單：JSON 保留分類與中繼資料，CSV 適合試算表。匯出不會刪除資料，也不包含成員或邀請資訊。單檔上限 4 MiB。
+          下載已儲存的整份清單。想完整保留就選 JSON，要用試算表打開就選 CSV。檔案不含成員和邀請，最大 4 MiB。
         </p>
         <div className="ts-wrap" style={{ gap: '0.5rem', marginTop: '0.75rem' }}>
           <button type="button" className="ts-button is-outlined" disabled={pending} onClick={() => void download('json')}>下載 JSON</button>

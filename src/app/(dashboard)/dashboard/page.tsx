@@ -24,7 +24,7 @@ export default async function DashboardPage() {
             <div className="ts-content">
               <div className="ts-icon is-big is-plus-icon" style={{ color: 'var(--app-primary)' }}></div>
               <h3 className="ts-header" style={{ marginTop: '0.5rem' }}>建立新清單</h3>
-              <p className="ts-text is-secondary">開始規劃共同目標</p>
+              <p className="ts-text is-secondary">列下想一起做的事</p>
             </div>
           </Link>
         </div>
@@ -33,7 +33,7 @@ export default async function DashboardPage() {
             <div className="ts-content">
               <div className="ts-icon is-big is-envelope-icon" style={{ color: 'var(--app-primary)' }}></div>
               <h3 className="ts-header" style={{ marginTop: '0.5rem' }}>邀請通知</h3>
-              <p className="ts-text is-secondary">查看待處理的清單邀請</p>
+              <p className="ts-text is-secondary">看看誰邀你加入清單</p>
             </div>
           </Link>
         </div>
@@ -54,7 +54,7 @@ export default async function DashboardPage() {
                     <h3 className="ts-header">{list.title}</h3>
                     {!list.isOwner && <span className="ts-badge is-small">{roleLabels[list.memberRole]}</span>}
                   </div>
-                  <p className="ts-text is-secondary is-small">{list.description || '暫無描述'}</p>
+                  <p className="ts-text is-secondary is-small">{list.description || '還沒有描述'}</p>
                   <div className="ts-meta is-secondary" style={{ marginTop: '0.5rem' }}>
                     <span className="item">{list.completedCount} / {list.itemCount} 完成</span>
                   </div>

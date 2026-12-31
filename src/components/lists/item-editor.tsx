@@ -1,6 +1,7 @@
 'use client'
 import { useState, type FormEvent } from 'react'
 import type { ListCategory, ListItem, UpdateItemInput } from '@/lib/data'
+import { priorityLabels } from '@/lib/lists/labels'
 
 export function ItemEditor({
   original,
@@ -44,20 +45,20 @@ export function ItemEditor({
           <div className="content">
             {latest ? (
               <>
-                <p>其他人已更新此目標。你的草稿仍保留，請比較最新內容後再儲存。</p>
+                <p>有人剛改過這個目標。你寫的還在，比較一下再儲存。</p>
                 <p>最新名稱：{latest.title}</p>
                 <p>最新描述：{latest.description || '無'}</p>
                 <p>
                   分類：{categories.find((c) => c.id === latest.categoryId)?.name || '未分類'}
-                  ；優先級：{latest.priority || '無'}；期限：{latest.dueDate || '無'}；狀態：
+                  ；優先級：{latest.priority ? priorityLabels[latest.priority] : '無'}；期限：{latest.dueDate || '無'}；狀態：
                   {latest.isCompleted ? '已完成' : '未完成'}
                 </p>
                 <button type="button" className="ts-button is-small" onClick={onRebase}>
-                  已確認，以草稿更新最新版本
+                  用我的版本儲存
                 </button>
               </>
             ) : (
-              '此目標已被刪除。草稿仍保留，請複製需要的內容。'
+              '這個目標被刪掉了。你寫的還在，需要的話先複製起來。'
             )}
           </div>
         </div>

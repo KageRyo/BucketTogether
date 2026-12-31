@@ -187,7 +187,7 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
     })
 
   const deleteList = () => {
-    if (!window.confirm('這會刪除清單及所有目標，確定繼續？')) return
+    if (!window.confirm('要刪除這份清單和裡面的所有目標嗎？')) return
     void run(async () => {
       await apiRequest(`/api/lists/${list.id}`, { method: 'DELETE' })
       router.push('/lists')
@@ -258,7 +258,7 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
       {syncError && (
         <div className="ts-notice is-warning" role="status">
           <div className="content">
-            同步暫停：{syncError}。目前內容仍保留。
+            暫時沒有同步：{syncError}。畫面上的內容還在。
             <button
               type="button"
               className="ts-button is-small"
@@ -281,7 +281,7 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
         <div>
           <div className="ts-text is-secondary is-small">角色：{roleLabels[list.currentUserRole]}</div>
           <h1 className="ts-header is-large">{list.title}</h1>
-          <p className="ts-text is-secondary">{list.description || '暫無描述'}</p>
+          <p className="ts-text is-secondary">{list.description || '還沒有描述'}</p>
         </div>
         <div className="ts-statistic is-small">
           <div className="value">{list.stats.progress}%</div>
@@ -292,7 +292,7 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
       </div>
 
       {editing && !visibleItems.some((item) => item.id === editing.id) && (
-        <p role="status">正在編輯的目標不在目前篩選結果中，草稿仍保留。</p>
+        <p role="status">你正在編輯的目標不符合篩選，草稿還在。</p>
       )}
       {editing && (
         <ItemEditor
@@ -403,7 +403,7 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
             </p>
           ) : visibleItems.length === 0 ? (
             <p className="ts-text is-secondary" style={{ marginTop: '1rem' }}>
-              沒有符合目前篩選條件的目標，可清除篩選查看其他目標。
+              沒有符合篩選的目標。清除篩選就能看到全部。
             </p>
           ) : (
             <div className="ts-wrap is-vertical" style={{ gap: '0.75rem', marginTop: '1rem' }}>
@@ -622,13 +622,13 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
                     />
                   </div>
                   <p className="ts-text is-secondary is-small">
-                    僅擁有者與已接受邀請的成員可查看，平台管理員也看不到。內容存放在資料庫，詳見{' '}
+                    只有擁有者和接受邀請的成員看得到，平台管理員沒加入也看不到。內容存在資料庫，沒有端對端加密，詳見{' '}
                     <Link href="/privacy">隱私權政策</Link>。
                   </p>
                   {settingsVersion !== list.version && (
                     <div role="status">
                       <p>
-                        清單設定已有更新，草稿仍保留。最新名稱：{list.title}；描述：
+                        有人剛改過清單設定，你寫的還在。最新名稱：{list.title}；描述：
                         {list.description || '無'}。
                       </p>
                       <button
@@ -636,7 +636,7 @@ export function ListDetailClient({ initialList }: { initialList: ListDetails }) 
                         className="ts-button is-small"
                         onClick={() => setSettingsVersion(list.version)}
                       >
-                        已確認，以草稿更新最新版本
+                        用我的版本儲存
                       </button>
                     </div>
                   )}

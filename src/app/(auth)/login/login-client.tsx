@@ -22,7 +22,7 @@ export function LoginClient({
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(
-    initialError ? '登入未完成。請重試；若正在綁定帳號，請先確認該登入方式未綁定其他帳號。' : '',
+    initialError ? '登入沒有完成，請再試一次。如果你正在綁定帳號，先確認這個登入方式沒有綁在別的帳號上。' : '',
   )
   useEffect(() => {
     getProviders()
@@ -64,7 +64,7 @@ export function LoginClient({
     <main className="ts-container is-narrow" style={{ padding: '3rem 1rem' }}>
       <div className="ts-center">
         <h1 className="ts-header is-large">登入 BucketTogether</h1>
-        <p>和朋友一起，把想做的事變成共同回憶。</p>
+        <p>把想一起做的事列下來。</p>
       </div>
       <div className="ts-box" style={{ maxWidth: 440, margin: '2rem auto' }}>
         <div className="ts-content app-stack">
@@ -91,7 +91,7 @@ export function LoginClient({
           {ready && !worldUrl && !Object.keys(providers).length && <p>登入暫時無法使用，請稍後重試。</p>}
           {providers.credentials && (
             <form onSubmit={credentialsLogin} className="app-stack">
-              <h2 className="ts-header">本地測試登入</h2>
+              <h2 className="ts-header">本機測試登入</h2>
               <label>
                 Email
                 <input
@@ -118,7 +118,7 @@ export function LoginClient({
                 使用帳號密碼登入
               </button>
               <details>
-                <summary>查看本地測試帳號</summary>
+                <summary>查看本機測試帳號</summary>
                 <p>alex@bucket.local ／ Tester123!</p>
                 <p>jamie@bucket.local ／ Tester123!</p>
                 <p>admin@bucket.local ／ Admin123!</p>

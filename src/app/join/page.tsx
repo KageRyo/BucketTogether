@@ -88,7 +88,7 @@ export default function JoinPage() {
             <p>請開啟朋友分享的完整邀請連結。</p>
           ) : status !== 'authenticated' ? (
             <>
-              <p>登入後即可查看並確認邀請。</p>
+              <p>登入後就能查看邀請，再決定要不要加入。</p>
               <Link className="ts-button is-primary" href="/login?callbackUrl=/join">
                 登入並查看邀請
               </Link>
@@ -97,8 +97,8 @@ export default function JoinPage() {
             <>
               <h2>{preview.title}</h2>
               <p>
-                你將以「{preview.role === 'editor' ? '可編輯' : '僅查看'}
-                」權限加入。若已是成員，保留原有權限。
+                加入後你的權限是「{preview.role === 'editor' ? '可編輯' : '僅查看'}
+                」。如果你已經是成員，權限不變。
               </p>
               <button
                 className="ts-button is-primary"

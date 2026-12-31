@@ -20,7 +20,7 @@ export function createAuthOptions(
   if (process.env.NODE_ENV !== 'production')
     providers.push(
       CredentialsProvider({
-        name: '本地測試帳號',
+        name: '本機測試帳號',
         credentials: {
           email: { label: 'Email', type: 'email' },
           password: { label: '密碼', type: 'password' },

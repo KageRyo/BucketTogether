@@ -135,7 +135,7 @@ export class SupabaseRepository implements DataRepository {
       (level === 'manage' && role !== 'owner') ||
       (level === 'edit' && role === 'viewer')
     )
-      throw new DataError('FORBIDDEN', '您沒有執行此操作的權限')
+      throw new DataError('FORBIDDEN', '你沒有權限這樣做')
     return { list, role }
   }
   private async members(db: DB, listId: string, manage: boolean): Promise<ListMemberView[]> {
@@ -760,7 +760,7 @@ export class SupabaseRepository implements DataRepository {
           [tokenHash(token)],
         )
       )[0],
-      '邀請已失效、使用或撤銷',
+      '這個邀請已經過期、用過或被撤銷了',
     )
   }
   async getInvitePreview(userId: string, token: string): Promise<InvitePreview> {

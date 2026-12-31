@@ -30,8 +30,7 @@ export function OwnershipTransfer({
       <div className="ts-content app-stack">
         <h3 className="ts-header">轉移擁有權</h3>
         <p>
-          將「{list.title}」交給已加入的成員。轉移後你會成為清單編輯者。
-          你將無法再管理成員、修改清單設定或刪除清單。
+          將「{list.title}」交給已加入的成員。轉移後你還能編輯目標，但不能再管理成員、修改清單設定或刪除清單。
         </p>
         {!confirmation ? (
           <>
@@ -51,7 +50,7 @@ export function OwnershipTransfer({
                 ))}
               </select>
             </label>
-            {!candidates.length && <p>目前沒有其他已加入的成員。請先邀請對方並等待接受。</p>}
+            {!candidates.length && <p>目前沒有其他成員。先邀請對方，等對方接受後再轉移。</p>}
             <button
               type="button"
               className="ts-button is-outlined"

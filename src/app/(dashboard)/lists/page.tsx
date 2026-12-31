@@ -16,7 +16,7 @@ export default async function ListsPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
         <div>
           <h1 className="ts-header is-large">我的清單</h1>
-          <p className="ts-text is-secondary">共 {lists.length} 個可查看的清單</p>
+          <p className="ts-text is-secondary">共 {lists.length} 份清單</p>
         </div>
         <Link href="/lists/new" className="ts-button is-primary">
           <span className="ts-icon is-plus-icon"></span>建立清單
@@ -33,7 +33,7 @@ export default async function ListsPage() {
                     <h3 className="ts-header">{list.title}</h3>
                     <span className="ts-badge is-small">{roleLabels[list.memberRole]}</span>
                   </div>
-                  <p className="ts-text is-secondary is-small">{list.description || '暫無描述'}</p>
+                  <p className="ts-text is-secondary is-small">{list.description || '還沒有描述'}</p>
                   <div className="ts-progress is-small" style={{ marginTop: '0.75rem' }}>
                     <div className="bar" style={{ width: `${list.itemCount ? (list.completedCount / list.itemCount) * 100 : 0}%` }}></div>
                   </div>
@@ -50,7 +50,7 @@ export default async function ListsPage() {
           <div className="ts-content is-center-aligned" style={{ padding: '4rem' }}>
             <span className="ts-icon is-huge is-inbox-icon"></span>
             <h3 className="ts-header" style={{ marginTop: '1rem' }}>還沒有任何清單</h3>
-            <Link href="/lists/new" className="ts-button is-primary" style={{ marginTop: '1rem' }}>建立第一個清單</Link>
+            <Link href="/lists/new" className="ts-button is-primary" style={{ marginTop: '1rem' }}>建立第一份清單</Link>
           </div>
         </div>
       )}
