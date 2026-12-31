@@ -87,7 +87,11 @@ Its settings are in `~/.config/bucket-together/`, all with permission 600:
 
 Use the session pooler on port 5432, because `pg_dump` does not work through the transaction pooler. `pg_dump` must be at least as new as the server. The dumps are not encrypted. Encrypt them if anyone else can open the folder, and never commit a dump or password.
 
-Nothing sends an alert when a backup fails. Check it with `journalctl --user -u bucket-backup -n 5`.
+After a successful backup, the systemd unit records the time in the repository variable `BACKUP_BUCKET_AT`:
+
+```ini
+ExecStartPost=/bin/sh -c 'gh variable set BACKUP_BUCKET_AT -R KageRyo/BucketTogether -b "$$(date +%%s)"'
+```
 
 ### Restore
 
@@ -105,13 +109,10 @@ Keep a private record of accounts deleted within the retention period. After res
 
 ## 6. Maintenance
 
-Expired rows are harmless but pile up. Nothing removes them automatically, so run this from time to time:
+`.github/workflows/watch.yml` runs every day at about 15:17 in Taiwan. It fails when a backup of this site or of Our Little World is more than 26 hours old, or when either site does not answer. GitHub then sends an e-mail to the person who last changed the schedule, if their notification settings allow it. Because the check runs at GitHub, it also notices when the backup computer is off.
 
-```sql
-DELETE FROM rate_limits WHERE expires_at < now() - interval '1 day';
-DELETE FROM invite_links WHERE expires_at < now() - interval '30 days';
-```
+To test the alert, run the workflow by hand with `max_age_hours` set to 0. GitHub turns off scheduled workflows after 60 days without activity in the repository; turn it on again in the Actions tab.
 
-There is no uptime monitor yet. A monitor should read `/api/health`, which returns 503 when the database is unreachable. In the Vercel logs, look for `request_error`, `api_error` and `auth_error`.
+Expired rate limits and invites are removed by the app itself. In the Vercel logs, look for `request_error`, `api_error` and `auth_error`.
 
 If a deployment fails, go back to the last good one in Vercel. Fix a bad migration with a new one; do not drop tables to undo it.

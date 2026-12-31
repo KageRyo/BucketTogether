@@ -1,0 +1,38 @@
+# Fails, so that GitHub sends an e-mail, when a backup is late or a site is down.
+name: Watch
+on:
+  schedule:
+    - cron: '17 7 * * *' # 15:17 in Taiwan, after both daily backups
+  workflow_dispatch:
+    inputs:
+      max_age_hours:
+        description: Oldest backup to accept, in hours (0 tests the alert)
+        default: '26'
+permissions: {}
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Backups are recent
+        env:
+          BUCKET: ${{ vars.BACKUP_BUCKET_AT }}
+          WORLD: ${{ vars.BACKUP_WORLD_AT }}
+          HOURS: ${{ inputs.max_age_hours || '26' }}
+        run: |
+          late=0
+          check() {
+            if ! [[ $2 =~ ^[0-9]+$ ]] || (( $(date +%s) - $2 > HOURS * 3600 )); then
+              echo "::error::The $1 backup is late. Last success: $([[ $2 =~ ^[0-9]+$ ]] && date -ud "@$2" || echo never)"
+              late=1
+            fi
+          }
+          [[ $HOURS =~ ^[0-9]+$ ]] || exit 1
+          check BucketTogether "$BUCKET"
+          check "Our Little World" "$WORLD"
+          exit $late
+      - name: Sites answer
+        if: always()
+        run: |
+          curl -sSf --retry 3 --retry-all-errors -m 20 -o /dev/null https://bucket.kageryo.coderyo.com/api/health
+          curl -sSf --retry 3 --retry-all-errors -m 20 -o /dev/null https://world.kageryo.coderyo.com

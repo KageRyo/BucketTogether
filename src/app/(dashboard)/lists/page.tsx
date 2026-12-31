@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
 import { authOptions } from '@/lib/auth'
 import { getDataRepository } from '@/lib/data'
+import { roleLabels } from '@/lib/lists/labels'
 
 export default async function ListsPage() {
   const session = await getServerSession(authOptions)
@@ -30,7 +31,7 @@ export default async function ListsPage() {
                 <div className="ts-content">
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
                     <h3 className="ts-header">{list.title}</h3>
-                    <span className="ts-badge is-small">{list.memberRole}</span>
+                    <span className="ts-badge is-small">{roleLabels[list.memberRole]}</span>
                   </div>
                   <p className="ts-text is-secondary is-small">{list.description || '暫無描述'}</p>
                   <div className="ts-progress is-small" style={{ marginTop: '0.75rem' }}>

@@ -33,7 +33,7 @@ export async function PATCH(request: Request, { params }: RouteParams) {
       dueDate: body.dueDate === null ? null : optionalString(body.dueDate),
       isCompleted: typeof body.isCompleted === 'boolean' ? body.isCompleted : undefined,
     })
-    return NextResponse.json({ data: item, message: '項目更新成功' })
+    return NextResponse.json({ data: item, message: '目標更新成功' })
   } catch (error) {
     return apiErrorResponse(error)
   }
@@ -44,7 +44,7 @@ export async function DELETE(request: Request, { params }: RouteParams) {
     const userId = await requireApiUserId(request)
     const { id, itemId } = await params
     await getDataRepository().deleteItem(userId, id, itemId)
-    return NextResponse.json({ message: '項目已刪除' })
+    return NextResponse.json({ message: '目標已刪除' })
   } catch (error) {
     return apiErrorResponse(error)
   }

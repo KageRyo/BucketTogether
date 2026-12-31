@@ -43,6 +43,8 @@ The interface uses Traditional Chinese as written in Taiwan. Address the person 
 
 Before an action that deletes something or affects other people, say what will happen, for example 「轉移後你將無法再管理成員」.
 
+The labels for roles and priorities are in `src/lib/lists/labels.ts`.
+
 ## Not planned
 
 - Public lists.
@@ -51,8 +53,3 @@ Before an action that deletes something or affects other people, say what will h
 - An admin page for reading or changing other people's lists.
 
 To change one of these, update this file and the [privacy policy](src/app/privacy/page.tsx) before you write code.
-
-## Known gaps
-
-- The list page still shows `owner`, `editor` and `viewer`, and `high`, `medium` and `low`.
-- Goals are sometimes called 「項目」. New text always uses 「目標」.

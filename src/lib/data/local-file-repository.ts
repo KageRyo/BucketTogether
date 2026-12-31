@@ -840,7 +840,7 @@ export class LocalFileRepository implements DataRepository {
       id: randomUUID(),
       listId,
       categoryId: input.categoryId || null,
-      title: requiredText(input.title, '項目標題', 500),
+      title: requiredText(input.title, '目標標題', 500),
       version: 1,
       description: input.description?.trim() || null,
       isCompleted: false,
@@ -891,7 +891,7 @@ export class LocalFileRepository implements DataRepository {
         (candidate) => candidate.id === itemId && candidate.listId === listId,
       )
       if (!item) {
-        throw new DataError('NOT_FOUND', '找不到該項目')
+        throw new DataError('NOT_FOUND', '找不到該目標')
       }
       if (
         input.categoryId &&
@@ -904,7 +904,7 @@ export class LocalFileRepository implements DataRepository {
       checkVersion(item.version, input.expectedVersion)
       validateItem(input)
       item.version++
-      if (input.title !== undefined) item.title = requiredText(input.title, '項目標題', 500)
+      if (input.title !== undefined) item.title = requiredText(input.title, '目標標題', 500)
       if (input.description !== undefined) item.description = input.description?.trim() || null
       if (input.categoryId !== undefined) item.categoryId = input.categoryId || null
       if (input.priority !== undefined) item.priority = input.priority
@@ -928,7 +928,7 @@ export class LocalFileRepository implements DataRepository {
         (candidate) => candidate.id === itemId && candidate.listId === listId,
       )
       if (itemIndex === -1) {
-        throw new DataError('NOT_FOUND', '找不到該項目')
+        throw new DataError('NOT_FOUND', '找不到該目標')
       }
       data.items.splice(itemIndex, 1)
       list.updatedAt = now()

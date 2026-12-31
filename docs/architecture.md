@@ -51,7 +51,7 @@ All lists are private. Pending memberships confer no access. Legacy public flags
 
 Mutation routes require a valid session, matching canonical Origin and a bounded JSON body (64 KiB). Auth starts/callbacks are rate limited to 30/minute/IP on Vercel; `/api/world` allows 120/minute/IP; user buckets allow 60 writes/minute, 10 invite actions/minute and 5 account actions/minute. Production buckets use PostgreSQL atomic upsert across instances. Local mode's in-process limiter is for development only. Unknown/self-hosted proxy environments use a shared auth bucket until a trusted IP source is configured.
 
-`/api/health` checks database/schema connectivity and returns 503 on failure. Application error logs contain event type, route template/digest or error kind, not request bodies or OAuth tokens. Hosting access logs need their own retention and access policy. Expired rate-limit records require periodic maintenance as described in deployment.md.
+`/api/health` checks database/schema connectivity and returns 503 on failure. Application error logs contain event type, route template/digest or error kind, not request bodies or OAuth tokens. Hosting access logs need their own retention and access policy. About one rate-limited request in a hundred also deletes rate limits that expired over a day ago and invites that expired over 30 days ago.
 
 ## Ownership transfer
 

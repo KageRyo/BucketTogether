@@ -16,7 +16,7 @@ export async function PATCH(request: Request, { params }: RouteParams) {
       typeof role !== 'string' ||
       !INVITABLE_ROLES.includes(role as Exclude<MemberRole, 'owner'>)
     ) {
-      throw new DataError('VALIDATION_ERROR', '角色必須為 editor 或 viewer')
+      throw new DataError('VALIDATION_ERROR', '角色只能是「可編輯」或「僅查看」')
     }
     const member = await getDataRepository().updateMemberRole(
       userId,
