@@ -1,19 +1,12 @@
-# 本地開發與驗證
+# Local development
 
-需要 Node.js 22（最低 20.19）。
+Follow the quick start in the [README](../README.md). Local mode needs no outside credentials.
 
-```bash
-npm ci
-cp .env.example .env.local
-npm run dev
-npm run check
-```
+Data is saved in `.data/bucket-together.json`. A file from schema version 1 is upgraded to version 2 automatically, and LINE accounts are never merged because their e-mail addresses match. Only one process can use the file at a time. Production always refuses local storage.
 
-local 模式不需要外部憑證，使用 README 的三個種子帳號。JSON 存於 `.data/bucket-together.json`，舊 schemaVersion 1 自動升級至 2；不會依相同 Email 自動合併 LINE 身分。本地檔案只有單一 process 佇列，不適用於多程序或正式部署。production 一律拒絕 local。
+## PostgreSQL tests
 
-## PostgreSQL integration tests
-
-使用 Docker Desktop WSL integration，不安裝另一個 Docker daemon，也不使用既有資料庫 volume。
+These tests need Docker. On WSL, use Docker Desktop's WSL integration. Do not reuse an existing database volume.
 
 ```bash
 docker run --detach --name bucket-together-test-db \
@@ -23,14 +16,19 @@ docker run --detach --name bucket-together-test-db \
 TEST_DATABASE_URL=postgres://postgres:bucket_test@127.0.0.1:55439/bucket_test npm test
 ```
 
-測試只接受名稱以 `_test` 結尾的資料庫，且會清空該測試資料庫的應用資料。沒有設定 `TEST_DATABASE_URL` 時，PostgreSQL 整合測試會跳過（顯示 skipped）；CI 會自動建立獨立 PostgreSQL service 並執行完整 suite。
+The tests delete the application data in that database, so they only accept a name that ends in `_test`. Without `TEST_DATABASE_URL` they are reported as skipped. CI always runs them with its own PostgreSQL.
 
-要在本地以 PostgreSQL 啟動網站，另建空白的 `bucket_dev` 資料庫，在 `.env.local` 設定 `DATA_BACKEND=supabase`、`DATABASE_URL`、`DATABASE_SSL=disable` 後執行 `npm run db:migrate`。本地資料庫不會自動建立測試帳號，可透過設定好的 OAuth 登入建立使用者。
+A test database made before a new migration does not pick it up. Remove the container and create it again. Remove only this container, and do not use a global prune.
 
-確認測試容器屬於此次工作且無需保留資料後，可停止並移除此專用容器；不要使用全域 prune。
+To run the site on PostgreSQL, create an empty `bucket_dev` database. Set `DATA_BACKEND=supabase`, `DATABASE_URL` and `DATABASE_SSL=disable` in `.env.local`, then run `npm run db:migrate`. That database has no test accounts, so you need a sign-in method that is set up.
 
-## API differences
+## Trying the Our Little World sign-in
 
-清單／項目 PATCH 需要整數 `expectedVersion`；過期版本回傳 409 且不寫入。邀請入口是 `/join#TOKEN`，token 不放在 query/path。登入後使用 same-origin POST `/api/join/preview` 查看名稱及角色，明確確認後 POST `/api/join` 接受；token 只在 tab sessionStorage 暫存。
+Run both sites on `localhost` with different ports. Here, set `LITTLE_WORLD_URL` to the other site's local address, and set the two `LITTLE_WORLD_SUPABASE_*` variables. There, set `VITE_LISTS_URL` to this site's address. Use `localhost` for both, because `127.0.0.1` counts as a different site and the cookie would be dropped.
 
-使用者公開登入只有 LINE／Discord／Google，production 不支援 Credentials。本地測試帳號仍用原本 email/password。所有 mutation 需與 `NEXTAUTH_URL` 相符的 Origin；以 curl 測試時也需提供正確 Origin 及 session cookie。
+## Calling the API
+
+- PATCH on a list or goal needs an integer `expectedVersion`. An outdated version returns HTTP 409 and changes nothing.
+- Invite links look like `/join#TOKEN`. The token never goes into the path or query. After signing in, the page posts to `/api/join/preview` to show the list name and role, and to `/api/join` once the person accepts. Until then the token stays in the tab's sessionStorage.
+- Every write needs an `Origin` header that matches `NEXTAUTH_URL`, plus the session cookie. This includes requests from curl.
+- `/api/world` is the exception: it expects the origin in `LITTLE_WORLD_URL` and a bearer token.

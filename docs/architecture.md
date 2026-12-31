@@ -1,4 +1,4 @@
-# 架構與權限
+# Architecture and permissions
 
 ```text
 Browser → Next.js pages / Route Handlers → NextAuth JWT → DataRepository
@@ -12,11 +12,19 @@ LINE, Discord and Google use NextAuth OAuth state/PKCE checks and one applicatio
 
 Explicit linking starts with a same-origin, authenticated POST. An encrypted five-minute HttpOnly cookie binds the intent to the current user, session ID, provider and the OAuth authorization state's value. The callback checks all four before linking. Conflicting identities fail; there is no account-merging endpoint. No OAuth access/refresh tokens are persisted. Credentials and seed data are development-only.
 
+### Our Little World
+
+Members of [Our Little World](https://world.kageryo.coderyo.com) sign in there and are handed over. The browser sends its Supabase access token to `/api/world/session`. The server asks that site's Supabase two things: who the token belongs to, and which room (`world`) they are in. It then sets the normal NextAuth session cookie. Nothing in the request body is used to decide identity, and the token is not stored.
+
+The identity is saved as provider `world`. It cannot be linked to an existing account from the settings page. `world_lists(world_id, list_id)` maps each room to one list. The first member to arrive creates the list and owns it, and the other joins as an editor. An advisory lock keeps two first visits from creating two lists. If the list is deleted, the next visit creates a new one.
+
+`/api/world` lets that site read the list, add a goal and change whether it is finished. Only the origin in `LITTLE_WORLD_URL` is accepted; every other origin gets HTTP 403.
+
 Every JWT callback re-reads the application account. Deleted users lose authorization immediately on the next request, including requests made with previously issued JWTs; platform roles are refreshed too. Repository authorization uses database state, not client-submitted role fields.
 
 ## Data and transactions
 
-`DATA_BACKEND=supabase` uses the server-only `DATABASE_URL` and `postgres` driver, with verified TLS, a small connection pool and prepared statements disabled for Supabase's transaction pooler. No Supabase Auth, anon keys, service-role API keys, browser database clients or browser table grants are needed. All application tables enable RLS with no browser policies. The privileged server database connection is the trust boundary: keep it out of client bundles and logs.
+`DATA_BACKEND=supabase` uses the server-only `DATABASE_URL` and `postgres` driver, with verified TLS, a small connection pool and prepared statements disabled for Supabase's transaction pooler. This app's own database needs no Supabase Auth, anon keys, service-role API keys, browser database clients or browser table grants. All application tables enable RLS with no browser policies. The privileged server database connection is the trust boundary: keep it out of client bundles and logs.
 
 List mutations lock the list row before checking/editing related data. Creation of a list, owner membership, initial categories and initial items is one transaction. Reads of list details use a repeatable snapshot. Provider-identity advisory locks serialize concurrent first sign-ins. Invite acceptance locks the list then the invitation and consumes the token in the membership transaction.
 
@@ -41,7 +49,7 @@ All lists are private. Pending memberships confer no access. Legacy public flags
 
 ## Abuse controls and observability
 
-Mutation routes require a valid session, matching canonical Origin and a bounded JSON body (64 KiB). Auth starts/callbacks are rate limited to 30/minute/IP on Vercel; user buckets allow 60 writes/minute, 10 invite actions/minute and 5 account actions/minute. Production buckets use PostgreSQL atomic upsert across instances. Local mode's in-process limiter is for development only. Unknown/self-hosted proxy environments use a shared auth bucket until a trusted IP source is configured.
+Mutation routes require a valid session, matching canonical Origin and a bounded JSON body (64 KiB). Auth starts/callbacks are rate limited to 30/minute/IP on Vercel; `/api/world` allows 120/minute/IP; user buckets allow 60 writes/minute, 10 invite actions/minute and 5 account actions/minute. Production buckets use PostgreSQL atomic upsert across instances. Local mode's in-process limiter is for development only. Unknown/self-hosted proxy environments use a shared auth bucket until a trusted IP source is configured.
 
 `/api/health` checks database/schema connectivity and returns 503 on failure. Application error logs contain event type, route template/digest or error kind, not request bodies or OAuth tokens. Hosting access logs need their own retention and access policy. Expired rate-limit records require periodic maintenance as described in deployment.md.
 

@@ -80,6 +80,9 @@ body {
 .app-main {
   min-width: 0;
 }
+.app-auth {
+  width: 100%;
+}
 .app-stack {
   display: flex;
   flex-direction: column;

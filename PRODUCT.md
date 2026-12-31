@@ -1,60 +1,58 @@
-# 產品方向
+# Product direction
 
-這份文件說明 BucketTogether 給誰用、做什麼、不做什麼。新增功能或修改文字前先看這裡。畫面規則見 [DESIGN.md](DESIGN.md)，技術架構見 [架構與權限](docs/architecture.md)。
+Read this before you add a feature or change text. It covers who BucketTogether is for, what it does and what it leaves out. For visual rules see [DESIGN.md](DESIGN.md), and for the technical side see [architecture and permissions](docs/architecture.md).
 
-## 給誰用
+## Who it is for
 
-情侶、朋友和小團體，想一起列出要做的事，再一項一項完成。
+Couples, friends and small groups who want to list things to do together and finish them one by one. A list may hold travel plans or private wishes, so privacy comes first.
 
-清單裡可能有旅行計畫或私人心願，所以隱私優先。
+## What it solves
 
-## 要解決的事
+- Shared plans sit in one list, sorted by category, priority and due date.
+- Everyone sees the current progress and can add ideas.
+- Two people can edit at once without overwriting each other.
 
-- 把想一起做的事放進同一份清單，依分類、優先級和期限整理。
-- 每個人都看得到目前進度，也能補上自己的想法。
-- 兩個人同時編輯時，不會把對方的內容蓋掉。
+## Principles
 
-## 產品原則
+1. Every list is private. Only the owner and people who accepted an invite can see it, and platform admins are no exception.
+2. Describe storage as it is. Lists are in a database without end-to-end encryption, so an operator could technically read them. We do so only when a task requires it. Never write "only you can see this" or "fully encrypted".
+3. Joining needs consent. An invite link works once, expires after seven days and can be revoked. People see the list name and their role before they accept. The one exception is a pair from Our Little World: they already agreed to share a room there, so they share a list here.
+4. Never merge accounts for people. Only the person can link LINE, Discord and Google, in the settings. A matching e-mail address changes nothing.
+5. Keep unfinished writing. After a conflict the draft stays, and the person compares both versions before deciding.
+6. Leaving is clean. Deleting an account deletes the lists it owns. What the person wrote in other lists stays, without their name.
 
-1. **清單一律私人。** 沒有公開清單。只有擁有者和已接受邀請的成員看得到內容，平台管理員也沒有例外。
-2. **資料怎麼存，就怎麼說。** 清單內容存在資料庫，沒有端對端加密，維運人員技術上接觸得到。我們平常不會查看，只有必要時才會。不要寫「只有你們看得到」或「完全加密」。
-3. **加入要自己同意。** 邀請連結七天內有效、只能用一次、可以撤銷。收到邀請的人先看到清單名稱和角色，按下接受後才加入。
-4. **不替使用者合併帳號。** LINE、Discord、Google 的帳號只能由本人在設定頁綁定。Email 相同也不會自動合併。
-5. **不丟掉正在寫的內容。** 發生版本衝突時保留草稿，讓使用者比對後再決定。
-6. **離開要乾淨。** 刪除帳號會刪掉自己擁有的清單。留在別人清單裡的內容會保留，但改為匿名。
+## Roles
 
-## 角色
-
-| 介面用詞 | 程式值 | 能做的事 |
+| Shown as | In code | Can do |
 | --- | --- | --- |
-| 擁有者 | `owner` | 管理設定、分類、成員和邀請，轉移擁有權，刪除清單 |
-| 可編輯 | `editor` | 查看清單，新增和修改目標 |
-| 僅查看 | `viewer` | 查看清單 |
+| 擁有者 | `owner` | Manage settings, categories, members and invites; hand over or delete the list |
+| 可編輯 | `editor` | Read the list; add and change goals |
+| 僅查看 | `viewer` | Read the list |
 
-`admin` 是平台帳號的角色，不是清單角色，不會取得任何清單的權限。
+`admin` is a role on the platform. It gives no access to any list.
 
-## 用詞
+## Wording
 
-介面使用臺灣繁體中文，稱呼使用者「你」，句子簡短直接。
+The interface uses Traditional Chinese as written in Taiwan. Address the person as 「你」 and keep sentences short.
 
-| 用這個 | 不要用 |
+| Use | Avoid |
 | --- | --- |
-| 目標 | 項目、item |
-| 高、中、低 | high、medium、low |
-| 擁有者、可編輯、僅查看 | owner、editor、viewer |
+| 目標 | 項目, item |
+| 高、中、低 | high, medium, low |
+| 擁有者、可編輯、僅查看 | owner, editor, viewer |
 
-會刪除或影響別人的操作，按下前要寫清楚後果，例如「轉移後你將無法再管理成員」。
+Before an action that deletes something or affects other people, say what will happen, for example 「轉移後你將無法再管理成員」.
 
-## 目前不做
+## Not planned
 
-- 公開清單。
-- 用 Email 自動合併帳號。
-- 在正式環境使用帳號密碼登入。
-- 管理員查看或修改他人清單的後台。
+- Public lists.
+- Merging accounts by e-mail address.
+- Password sign-in on the live site.
+- An admin page for reading or changing other people's lists.
 
-要改變其中一項，請先更新這份文件和[隱私權政策](src/app/privacy/page.tsx)，再寫程式。
+To change one of these, update this file and the [privacy policy](src/app/privacy/page.tsx) before you write code.
 
-## 已知落差
+## Known gaps
 
-- 清單頁仍直接顯示 `owner`、`editor`、`viewer` 和 `high`、`medium`、`low`。
-- 同一個東西有時叫「目標」，有時叫「項目」。新文字一律用「目標」。
+- The list page still shows `owner`, `editor` and `viewer`, and `high`, `medium` and `low`.
+- Goals are sometimes called 「項目」. New text always uses 「目標」.

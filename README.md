@@ -1,32 +1,31 @@
 # BucketTogether
 
-BucketTogether 是給情侶、朋友與小團體一起規劃、分類並完成共同目標的清單應用。
+[繁體中文](README.zh-TW.md)
 
-![BucketTogether 的清單頁：右上角顯示完成 40%，下方是新增目標的表單、篩選選項，以及標有分類、優先級和期限的目標](docs/images/list-overview.png)
+BucketTogether is a shared list for couples, friends and small groups. You write down the things you want to do together, sort them into categories and tick them off. The interface is in Traditional Chinese.
 
-![建立清單頁：選擇「旅行願望」範本後，下方列出會加入的 3 個分類和 9 個目標](docs/images/list-templates.png)
+![A list in BucketTogether: 40% complete at the top right, then a form for new goals, filters, and goals with a category, priority and due date](docs/images/list-overview.png)
 
-目前程式提供本地開發模式及公開測試版所需的伺服器功能。預設資料寫入 `.data/bucket-together.json`；正式環境使用 Supabase PostgreSQL，支援 LINE、Discord、Google 登入。外部 OAuth 憑證、託管與實際上線驗收仍需依部署文件完成。
+![Creating a list: with the travel template chosen, the page previews the 3 categories and 9 goals it will add](docs/images/list-templates.png)
 
-## 已完成功能
+The site is live at <https://bucket.kageryo.coderyo.com>. For now only accounts from Our Little World can sign in. The LINE, Discord and Google sign-ins are built and open once their credentials are set.
 
-- 本地帳號密碼登入供開發測試；正式管理員使用 OAuth 登入。
-- LINE、Discord、Google OAuth，透過設定頁主動綁定登入方式，不依 Email 自動合併。
-- 清單建立、查看、設定、刪除。建立時可以從空白開始，或選擇情侶、旅行、美食、年度目標範本，送出前就能預覽分類和目標。
-- 擁有權轉交給已加入的成員，原擁有者保留編輯權限。
-- 完整清單 JSON／CSV 匯出，排除成員及邀請資訊，詳見 [匯出格式](docs/list-export.md)。
-- 自訂分類與項目 CRUD、優先級、到期日、完成進度。
-- 狀態與分類組合篩選，依期限、優先級或最近更新排序，詳見 [檢視方式](docs/item-views.md)。
-- 七天有效、單次使用且可撤銷的邀請連結；保留舊邀請的接受／拒絕與成員管理。
-- 完整項目編輯、每 15 秒更新及版本衝突提示，保留尚未儲存的草稿。
-- 刪除帳號、刪除擁有的清單、匿名化其他清單的貢獻，並使舊 session 失效。
-- PostgreSQL 交易、跨實例速率限制、版本化 migrations 與健康檢查。
-- `owner` / `editor` / `viewer` 權限檢查，API 不依賴前端隱藏按鈕來限制操作。平台管理員沒加入清單就看不到內容。
-- 本地 JSON 原子寫入、兩種 repository 共用的行為測試，以及 GitHub Actions 驗證。
+## What it does
 
-## 快速開始
+- Create, edit and delete lists. Start from an empty list or from a template for couples, travel, food or yearly goals, with a preview before you create it.
+- Give each goal a category, priority and due date. [Filter and sort](docs/item-views.md) by status, category, due date, priority or last update.
+- Invite people with a link that works once, expires after seven days and can be revoked. Members are owners, editors or viewers.
+- Edit at the same time. Lists refresh every 15 seconds, and a conflict keeps your unsaved draft.
+- Hand a list over to another member, or [export it](docs/list-export.md) as JSON or CSV.
+- Link several sign-in methods to one account yourself. Accounts with the same e-mail address are never merged automatically.
+- Delete your account and the lists you own. What you wrote in other people's lists stays, without your name.
+- People from Our Little World open the site already signed in, and both members of a room share one list.
 
-建議 Node.js 22，最低 20.19。
+All lists are private. A platform admin who has not joined a list cannot see it.
+
+## Quick start
+
+Use Node.js 22. The minimum is 20.19.
 
 ```bash
 npm ci
@@ -34,46 +33,33 @@ cp .env.example .env.local
 npm run dev
 ```
 
-開啟 <http://localhost:3000>，再用下列本地帳號登入：
+Open <http://localhost:3000> and sign in with one of the local accounts:
 
-| 用途       | Email                | 密碼         | 平台角色 |
-| ---------- | -------------------- | ------------ | -------- |
-| 管理員     | `admin@bucket.local` | `Admin123!`  | `admin`  |
-| 清單擁有者 | `alex@bucket.local`  | `Tester123!` | `user`   |
-| 邀請測試   | `jamie@bucket.local` | `Tester123!` | `user`   |
+| For | Email | Password | Platform role |
+| --- | --- | --- | --- |
+| Admin | `admin@bucket.local` | `Admin123!` | `admin` |
+| List owner | `alex@bucket.local` | `Tester123!` | `user` |
+| Testing invites | `jamie@bucket.local` | `Tester123!` | `user` |
 
-這些是開發用種子帳號，不得用於正式環境。要重置本地資料，停止開發伺服器後刪除 `.data/bucket-together.json`，下次請求會自動重建種子資料。
+These accounts exist only in local development. Data is saved in `.data/bucket-together.json`. To start over, stop the server and delete that file.
 
-## 驗證指令
-
-```bash
-npm run lint
-npm run type-check
-npm test
-npm run build
-```
-
-PostgreSQL 整合測試需依 [本地開發](docs/local-development.md) 設定 `TEST_DATABASE_URL`；未設定時會跳過。
-
-Push 到 `main` 前必須全數通過，也可一次執行：
+## Checks
 
 ```bash
 npm run check
 ```
 
-## 正式環境
+This runs the linter, type check, tests and build. The PostgreSQL tests are skipped unless you set `TEST_DATABASE_URL`; see [local development](docs/local-development.md).
 
-採 Vercel＋Supabase，先設定 `.env.example` 的三組 OAuth、資料庫及公開政策資訊，執行 `npm run db:migrate` 與 `npm run config:check`。正式環境禁止本地 JSON、開發種子帳號及停用 TLS。完整程序見 [部署文件](docs/deployment.md)。
+## Documentation
 
-## 文件
-
-- [產品方向與用詞](PRODUCT.md)
-- [設計系統](DESIGN.md)
-- [安全政策與漏洞回報](SECURITY.md)
-- [架構與權限](docs/architecture.md)
-- [本地開發](docs/local-development.md)
-- [正式部署與 LINE / Supabase 轉接](docs/deployment.md)
-- [貢獻與 Conventional Commits](CONTRIBUTING.md)
+- [Product direction and wording](PRODUCT.md)
+- [Design system](DESIGN.md)
+- [Architecture and permissions](docs/architecture.md)
+- [Local development](docs/local-development.md)
+- [Deployment, backup and restore](docs/deployment.md)
+- [Security policy](SECURITY.md)
+- [Contributing](CONTRIBUTING.md)
 
 ## License
 
